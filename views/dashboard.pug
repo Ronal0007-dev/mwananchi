@@ -1,0 +1,52 @@
+extends layout
+
+block content
+  .stats-grid
+    .stat-tile
+      .label Total Citizen Records
+      .value= stats.totalCitizens
+    .stat-tile.accent-gold
+      .label Pending Complaints
+      .value= stats.pending
+    .stat-tile.accent-blue
+      .label Departments
+      .value= stats.totalDepartments
+    .stat-tile.accent-red
+      .label Wards Covered
+      .value= stats.totalWards
+
+  .card
+    .card__header
+      h2 Recently Added Records
+      if can('citizens', 'canView')
+        a.btn.btn-outline.btn-sm(href="/citizens") View all →
+
+    if recent.length
+      .table-wrap
+        table.data
+          thead
+            tr
+              th Full Name
+              th Phone
+              th Ward
+              th Department
+              th Status
+              th.no-print Action
+          tbody
+            each c in recent
+              tr
+                td
+                  strong= c.fullName
+                td= c.phoneNumber
+                td= c.Ward ? c.Ward.wardName : '—'
+                td= c.Department ? c.Department.departmentName : '—'
+                td
+                  span.badge(class=c.status)= c.status.replace('_',' ')
+                td.no-print
+                  if can('citizens', 'canView')
+                    a.btn.btn-outline.btn-sm(href=`/citizens/${c.id}`) View
+    else
+      .empty-state
+        .ic ◌
+        h3 No records yet
+        p Citizen records will appear here once added.

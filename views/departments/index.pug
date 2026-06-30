@@ -1,0 +1,55 @@
+extends ../layout
+
+block content
+  .card
+    .card__header
+      h2 Add Department
+    .card__body
+      form(action="/departments" method="POST")
+        .form-grid
+          .field
+            label Department Name *
+            input(type="text" name="departmentName" required placeholder="e.g. Health Department")
+          .field
+            label Description
+            input(type="text" name="description" placeholder="Brief description (optional)")
+        .form-actions
+          if can('departments', 'canAdd')
+            button.btn.btn-gold(type="submit") + Add Department
+
+  .card
+    .card__header
+      h2 Departments & Titles
+      span.badge.role-staff(style="font-size:13px") #{departments.length} total
+
+    .card__body
+      if departments.length
+        each d in departments
+          .dept-card
+            .dept-card__head
+              div
+                h3= d.departmentName
+                if d.description
+                  p= d.description
+              .gap-6
+                if can('departments', 'canDelete')
+                  form(action=`/departments/${d.id}/delete` method="POST" onsubmit="return confirm('Delete this department and all its titles?')")
+                    button.btn.btn-danger.btn-sm(type="submit") Delete Dept
+
+            .title-chip-list
+              each t in d.Titles
+                .title-chip
+                  span= t.titleName
+                  if can('departments', 'canDelete')
+                    form(action=`/departments/titles/${t.id}/delete` method="POST" onsubmit="return confirm('Delete this title?')")
+                      button.rm-btn(type="submit" title="Remove title") ×
+
+            if can('departments', 'canAdd')
+              form.add-title-inline(action=`/departments/${d.id}/titles` method="POST")
+                input(type="text" name="titleName" placeholder="New title / sub-department..." required)
+                button.btn.btn-outline.btn-sm(type="submit") + Add Title
+      else
+        .empty-state
+          .ic ▣
+          h3 No departments yet
+          p Use the form above to add your first department.

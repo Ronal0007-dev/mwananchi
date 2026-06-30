@@ -1,0 +1,64 @@
+doctype html
+html(lang="en")
+  head
+    meta(charset="UTF-8")
+    title= title
+    link(rel="stylesheet" href="/public/css/style.css")
+    style.
+      body { padding: 36px; font-family: var(--font-body); }
+      .print-header { display: flex; align-items: center; gap: 16px; border-bottom: 2px solid var(--green-900); padding-bottom: 16px; margin-bottom: 22px; }
+      .print-header img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
+      .print-header h1 { font-family: var(--font-display); margin: 0 0 2px; font-size: 19px; }
+      .print-header .sub { font-size: 12px; color: var(--ink-500); }
+      .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; margin-bottom: 22px; }
+      .detail-item .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-500); margin-bottom: 3px; }
+      .detail-item .val { font-size: 14.5px; font-weight: 600; }
+      .detail-full { grid-column: 1 / -1; }
+      .complaint-box { border: 1px solid var(--surface-border); border-radius: 8px; padding: 14px; font-size: 13.5px; line-height: 1.6; background: var(--surface); }
+      .sign-row { display: flex; justify-content: space-between; margin-top: 60px; font-size: 12.5px; }
+      .sign-row .line { border-top: 1px solid var(--ink-700); width: 200px; padding-top: 6px; }
+      .print-footer { margin-top: 30px; font-size: 11px; color: var(--ink-500); text-align: center; }
+  body
+    .print-header
+      img(src="/public/images/dcc-logo.jpg" alt="City Council of Dodoma")
+      div
+        h1 Dodoma City Council — Mwananchi+
+        .sub Halmashauri ya Jiji la Dodoma · Generated #{printedAt.toLocaleString()}
+
+    .detail-grid
+      .detail-item
+        .label Full Name
+        .val= citizen.fullName
+      .detail-item
+        .label Phone Number
+        .val= citizen.phoneNumber
+      .detail-item
+        .label Ward
+        .val= citizen.Ward ? citizen.Ward.wardName : '—'
+      .detail-item
+        .label Street
+        .val= citizen.streetName
+      .detail-item
+        .label Department
+        .val= citizen.Department ? citizen.Department.departmentName : 'Unassigned'
+      .detail-item
+        .label Title / Sub-department
+        .val= citizen.Title ? citizen.Title.titleName : '—'
+      .detail-item
+        .label Status
+        .val= citizen.status.replace('_',' ')
+      .detail-item
+        .label Date Recorded
+        .val= new Date(citizen.createdAt).toLocaleDateString()
+      .detail-item.detail-full
+        .label Complaint / Suggestion
+        .complaint-box= citizen.complaint || 'No complaint or suggestion recorded.'
+
+    .sign-row
+      .line Recorded by: #{citizen.createdBy ? citizen.createdBy.fullName : 'Unknown'}
+      .line Citizen / Recipient Signature
+
+    .print-footer Dodoma City Council — Citizen Records & Complaints Management System
+
+    script.
+      window.onload = function() { window.print(); };

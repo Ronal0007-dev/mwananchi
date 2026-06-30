@@ -1,0 +1,101 @@
+extends ../layout
+
+block content
+  .card
+    .card__header
+      h2= citizen.id ? 'Edit Citizen Record' : 'New Citizen Record'
+      a.btn.btn-outline.btn-sm(href="/citizens") ← Back to list
+
+    .card__body
+      form(action=formAction method="POST")
+
+        .form-section
+          .form-section-title Personal Details
+          .form-grid
+            .field
+              label Full Name *
+              input(type="text" name="fullName" required autofocus value=citizen.fullName || '' placeholder="e.g. Amina Hassan Msemwa")
+            .field
+              label Phone Number *
+              input(type="tel" name="phoneNumber" required value=citizen.phoneNumber || '' placeholder="e.g. 0712 345 678")
+
+        .form-section
+          .form-section-title Location
+          .form-grid
+            .field
+              label Ward *
+              select(name="wardId" required)
+                option(value="") — Select ward —
+                each w in wards
+                  option(value=w.id selected=(citizen.wardId == w.id))= w.wardName
+            .field
+              label Street Name *
+              input(type="text" name="streetName" required value=citizen.streetName || '' placeholder="e.g. Mtaa wa Uhuru")
+
+        .form-section
+          .form-section-title Department Assignment
+          .form-grid
+            .field
+              label Department
+              select#departmentSelect(name="departmentId")
+                option(value="") — Unassigned —
+                each d in departments
+                  option(
+                    value=d.id
+                    data-titles=JSON.stringify(d.Titles ? d.Titles.map(t => ({id:t.id, titleName:t.titleName})) : [])
+                    selected=(citizen.departmentId == d.id)
+                  )= d.departmentName
+            .field
+              label Title (Sub-department)
+              select#titleSelect(name="titleId")
+                option(value="") — Select department first —
+
+        if citizen.id
+          .form-section
+            .form-section-title Status
+            .field
+              label Complaint Status
+              select(name="status")
+                option(value="pending"     selected=(citizen.status === 'pending'))     Pending
+                option(value="in_progress" selected=(citizen.status === 'in_progress')) In Progress
+                option(value="resolved"    selected=(citizen.status === 'resolved'))    Resolved
+
+        .form-section
+          .form-section-title Complaint / Suggestion
+          .field.col-span-2
+            label Complaint or Suggestion
+            textarea(name="complaint" placeholder="Describe the citizen's complaint or suggestion in detail...")= citizen.complaint || ''
+
+        .form-actions
+          button.btn.btn-primary(type="submit")= citizen.id ? '💾 Save Changes' : '+ Add Record'
+          a.btn.btn-outline(href="/citizens") Cancel
+
+  script.
+    var deptSelect  = document.getElementById('departmentSelect');
+    var titleSelect = document.getElementById('titleSelect');
+    var currentTitleId = '!{citizen.titleId || ""}';
+
+    function populateTitles() {
+      var opt = deptSelect.options[deptSelect.selectedIndex];
+      var titles = [];
+      try { titles = JSON.parse(opt.getAttribute('data-titles') || '[]'); } catch(e){}
+      titleSelect.innerHTML = '';
+      if (!opt.value || titles.length === 0) {
+        var o = document.createElement('option');
+        o.value = '';
+        o.textContent = opt.value ? 'No titles under this department' : '— Select department first —';
+        titleSelect.appendChild(o);
+        return;
+      }
+      var blank = document.createElement('option');
+      blank.value = ''; blank.textContent = '— Select title —';
+      titleSelect.appendChild(blank);
+      titles.forEach(function(t) {
+        var o = document.createElement('option');
+        o.value = t.id; o.textContent = t.titleName;
+        if (String(t.id) === currentTitleId) o.selected = true;
+        titleSelect.appendChild(o);
+      });
+    }
+    deptSelect.addEventListener('change', populateTitles);
+    populateTitles();

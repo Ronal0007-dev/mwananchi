@@ -1,0 +1,42 @@
+.sidebar#sidebar
+  .sidebar__brand
+    img.crest-logo(src="/public/images/dcc-logo.jpg" alt="City Council of Dodoma")
+    .name Dodoma City Council
+    .sub CCD - Mwananchi+
+
+  nav
+    .group-label
+      span.nav-label-text Overview
+    a.navlink(href="/dashboard" class=(currentPath === '/dashboard' ? 'active' : ''))
+      span.ic ▦
+      span.nav-label-text Dashboard
+
+    .group-label
+      span.nav-label-text Records
+    if can('citizens', 'canView')
+      a.navlink(href="/citizens" class=(currentPath && currentPath.startsWith('/citizens') ? 'active' : ''))
+        span.ic ☰
+        span.nav-label-text Mwananchi+
+    if can('departments', 'canView')
+      a.navlink(href="/departments" class=(currentPath && currentPath.startsWith('/departments') ? 'active' : ''))
+        span.ic ▣
+        span.nav-label-text Departments
+
+    if currentUser && currentUser.role === 'admin'
+      .group-label
+        span.nav-label-text Administration
+      a.navlink(href="/users" class=(currentPath && currentPath.startsWith('/users') ? 'active' : ''))
+        span.ic ◎
+        span.nav-label-text Manage Users
+
+  .sidebar__footer
+    if currentUser
+      .sidebar__user
+        .avatar= currentUser.fullName.split(' ').map(n => n[0]).slice(0,2).join('').toUpperCase()
+        .who
+          .uname= currentUser.fullName
+          .role= currentUser.role
+    form(action="/auth/logout" method="POST")
+      button.btn-logout(type="submit")
+        span ⏻
+        span.logout-text Log out

@@ -1,0 +1,39 @@
+doctype html
+html(lang="en")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    title= title + ' · Dodoma CC'
+    link(href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet")
+    link(rel="stylesheet" href="/public/css/style.css")
+  body
+    .auth-wrap
+      .auth-card
+        img.auth-logo(src="/public/images/dcc-logo.jpg" alt="City Council of Dodoma" width='64')
+        h1 CCD - Mwananchi+
+        .sub Dodoma City Council · Staff Sign In
+
+        if error && error.length
+          each msg in error
+            .flash.error= msg
+        if success && success.length
+          each msg in success
+            .flash.success= msg
+
+        form(action="/auth/login" method="POST")
+          .field
+            label Username
+            input(type="text" name="username" required autofocus)
+          .field
+            label Password
+            input(type="password" name="password" required)
+          button.btn.btn-primary(type="submit") Sign in
+
+        a.back-link(href="/auth/forgot-password") Forgot your password?
+
+        //- .hint-creds
+          | Default admin: 
+          b admin
+          |  / 
+          b Admin@12345
+          |  — change after first login.

@@ -1,0 +1,52 @@
+extends ../layout
+
+block content
+  .card
+    .card__header
+      h2 System Users
+        span.badge.role-staff(style="margin-left:10px;font-size:13px") #{users.length} accounts
+      a.btn.btn-gold.btn-sm(href="/users/new") + Add User
+
+    if users.length
+      .table-wrap
+        table.data
+          thead
+            tr
+              th Full Name
+              th Username
+              th Phone Number
+              th Role
+              th Status
+              th Actions
+          tbody
+            each u in users
+              tr
+                td
+                  div
+                    strong= u.fullName
+                    if u.isSuperAdmin
+                      span.badge.role-admin(style="margin-left:6px;font-size:10.5px") ⚑ Super Admin
+                  .cell-muted= u.email || ''
+                td= u.username
+                td= u.phoneNumber
+                td
+                  span.badge(class=`role-${u.role}`)= u.role
+                td
+                  if u.isActive
+                    span.badge.active-yes Active
+                  else
+                    span.badge.active-no Inactive
+                td
+                  .row-actions
+                    if u.isSuperAdmin
+                      span.cell-muted(style="font-size:12px") Protected
+                    else
+                      a.btn.btn-outline.btn-sm(href=`/users/${u.id}/edit`) Edit / Permissions
+                      if u.id !== currentUser.id
+                        form(action=`/users/${u.id}/delete` method="POST" onsubmit="return confirm('Delete this user account? This cannot be undone.')")
+                          button.btn.btn-danger.btn-sm(type="submit") Delete
+    else
+      .empty-state
+        .ic ◎
+        h3 No users yet
+        p Add users with the button above.

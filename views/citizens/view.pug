@@ -1,0 +1,61 @@
+extends ../layout
+
+block content
+  .card
+    .card__header
+      h2 Citizen Record
+      .gap-8.flex-wrap
+        if can('citizens', 'canPrint')
+          a.btn.btn-gold.btn-sm(href=`/citizens/${citizen.id}/print` target="_blank") ⎙ Print
+        if can('citizens', 'canEdit')
+          a.btn.btn-outline.btn-sm(href=`/citizens/${citizen.id}/edit`) Edit
+        a.btn.btn-outline.btn-sm(href="/citizens") ← Back
+
+    .card__body
+      .form-section
+        .form-section-title Personal Details
+        .form-grid
+          .field
+            label Full Name
+            div= citizen.fullName
+          .field
+            label Phone Number
+            div= citizen.phoneNumber
+
+      .form-section
+        .form-section-title Location
+        .form-grid
+          .field
+            label Ward
+            div= citizen.Ward ? citizen.Ward.wardName : '—'
+          .field
+            label Street
+            div= citizen.streetName
+
+      .form-section
+        .form-section-title Department
+        .form-grid
+          .field
+            label Department
+            div= citizen.Department ? citizen.Department.departmentName : 'Unassigned'
+          .field
+            label Title
+            div= citizen.Title ? citizen.Title.titleName : '—'
+
+      .form-section
+        .form-section-title Status & Complaint
+        .form-grid
+          .field
+            label Status
+            div
+              span.badge(class=citizen.status)= citizen.status.replace('_',' ')
+          .field
+            label Date Recorded
+            div= new Date(citizen.createdAt).toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'})
+        .field.mt-8
+          label Complaint / Suggestion
+          div(style="white-space:pre-wrap; line-height:1.6")= citizen.complaint || 'No complaint or suggestion recorded.'
+
+      .field.mt-8
+        label Recorded By
+        div.cell-muted= (citizen.createdBy ? citizen.createdBy.fullName : 'Unknown') + ' · ' + new Date(citizen.createdAt).toLocaleString()

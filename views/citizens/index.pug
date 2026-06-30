@@ -1,0 +1,92 @@
+extends ../layout
+
+block content
+  .card
+    .card__header
+      h2 Mwananchi+
+        span.badge.role-staff(style="margin-left:10px;font-size:13px") #{totalRecords} records
+      .gap-8
+        if can('citizens', 'canPrint')
+          a.btn.btn-outline.btn-sm(href=`/citizens/print?${new URLSearchParams(query).toString()}` target="_blank") ⎙ Print List
+        if can('citizens', 'canAdd')
+          a.btn.btn-gold.btn-sm(href="/citizens/new") + Add Record
+
+    form.filter-bar(action="/citizens" method="GET")
+      input.filter-search(type="search" name="q" placeholder="Search by name or phone number..." value=query.q || '')
+      select(name="wardId")
+        option(value="") All Wards
+        each w in wards
+          option(value=w.id selected=(query.wardId == w.id))= w.wardName
+      select(name="departmentId")
+        option(value="") All Departments
+        each d in departments
+          option(value=d.id selected=(query.departmentId == d.id))= d.departmentName
+      select(name="status")
+        option(value="") All Statuses
+        option(value="pending"     selected=(query.status === 'pending'))     Pending
+        option(value="in_progress" selected=(query.status === 'in_progress')) In Progress
+        option(value="resolved"    selected=(query.status === 'resolved'))    Resolved
+      .filter-btns
+        button.btn.btn-primary.btn-sm(type="submit") Filter
+        if query.q || query.wardId || query.departmentId || query.status
+          a.btn.btn-outline.btn-sm(href="/citizens") Clear
+
+    if citizens.length
+      .table-wrap
+        table.data
+          thead
+            tr
+              th #
+              th Full Name
+              //- th Phone
+              th Ward
+              //- th Street
+              th Department / Title
+              th Status
+              th Complaint/Suggestion
+              th.no-print Actions
+          tbody
+            each c, i in citizens
+              tr
+                td.cell-muted= ((page-1)*20) + i + 1
+                td
+                  strong= c.fullName
+                //- td= c.phoneNumber
+                td= c.Ward ? c.Ward.wardName : '—'
+                //- td= c.streetName
+                td
+                  if c.Department
+                    div= c.Department.departmentName
+                    if c.Title
+                      .cell-muted= c.Title.titleName
+                  else
+                    span.cell-muted —
+                td
+                  span.badge(class=c.status)= c.status.replace('_',' ')
+                td
+                  span.truncate(title=c.complaint)= c.complaint || '—'
+                td.no-print
+                  .row-actions
+                    if can('citizens', 'canView')
+                      a.btn.btn-outline.btn-sm#view(href=`/citizens/${c.id}` title='view') 🧾
+                    if can('citizens', 'canEdit')
+                      a.btn.btn-outline.btn-sm#edit(href=`/citizens/${c.id}/edit` title='edit') 📝
+                    if can('citizens', 'canDelete')
+                      form(action=`/citizens/${c.id}/delete` method="POST" onsubmit="return confirm('Delete this citizen record? This cannot be undone.')")
+                        button.btn.btn-danger.btn-sm#delete(type="submit" title='delete') 🗑️
+
+      .pagination
+        if page > 1
+          a(href=`?page=${page-1}&q=${query.q||''}&wardId=${query.wardId||''}&departmentId=${query.departmentId||''}&status=${query.status||''}`) ‹ Prev
+        else
+          span.disabled ‹ Prev
+        span.pg-info Page #{page} of #{totalPages || 1}
+        if page < totalPages
+          a(href=`?page=${page+1}&q=${query.q||''}&wardId=${query.wardId||''}&departmentId=${query.departmentId||''}&status=${query.status||''}`) Next ›
+        else
+          span.disabled Next ›
+    else
+      .empty-state
+        .ic ◌
+        h3 No matching records
+        p Try adjusting your search or filters, or add a new citizen record.
