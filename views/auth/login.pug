@@ -3,37 +3,42 @@ html(lang="en")
   head
     meta(charset="UTF-8")
     meta(name="viewport" content="width=device-width, initial-scale=1.0")
-    title= title + ' · Dodoma CC'
+    title Login · Dodoma CC
     link(href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet")
     link(rel="stylesheet" href="/public/css/style.css")
+    link(rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css")
+
   body
     .auth-wrap
       .auth-card
-        img.auth-logo(src="/public/images/dcc-logo.jpg" alt="City Council of Dodoma" width='64')
+        img.auth-logo(src="/public/images/dcc-logo.jpg" alt="City Council of Dodoma")
         h1 CCD - Mwananchi+
-        .sub Dodoma City Council · Staff Sign In
-
-        if error && error.length
-          each msg in error
-            .flash.error= msg
-        if success && success.length
-          each msg in success
-            .flash.success= msg
+        p.sub Dodoma City Council · Staff Sign In
 
         form(action="/auth/login" method="POST")
           .field
             label Username
-            input(type="text" name="username" required autofocus)
+            input(type="text" name="username" required autofocus autocomplete="username")
           .field
             label Password
-            input(type="password" name="password" required)
-          button.btn.btn-primary(type="submit") Sign in
+            input(type="password" name="password" required autocomplete="current-password")
+          button.btn.btn-primary.btn-full(type="submit") Sign In
 
-        a.back-link(href="/auth/forgot-password") Forgot your password?
+        a.back-link(href="/auth/super-admin-reset") Super Admin password reset →
 
         //- .hint-creds
-          | Default admin: 
+          | Default admin:&nbsp;
           b admin
-          |  / 
+          | &nbsp;/&nbsp;
           b Admin@12345
-          |  — change after first login.
+          | &nbsp;— change after first login.
+
+    - var _success = (success && success.length) ? success : []
+    - var _error   = (error   && error.length)   ? error   : []
+    script.
+      window.__flash = {
+        success: !{JSON.stringify(_success)},
+        error:   !{JSON.stringify(_error)}
+      };
+    script(src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer)
+    script(src="/public/js/app.js" defer)

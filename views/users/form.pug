@@ -4,36 +4,37 @@ block content
   .card
     .card__header
       h2= user.id ? 'Edit User' : 'Add New User'
-      a.btn.btn-outline.btn-sm(href="/users") ← Back to users
+      a.btn.btn-outline.btn-sm(href="/users") ← Back
 
     .card__body
       form(action=formAction method="POST")
 
         .form-section
-          .form-section-title Basic Information
+          .form-section-title Personal Details
           .form-grid
             .field
               label Full Name *
               input(type="text" name="fullName" required value=user.fullName || '')
             .field
               label Username *
-              input(type="text" name="username" required value=user.username || '' placeholder="Used to log in")
+              input(type="text" name="username" required value=user.username || '' autocomplete="off")
           .form-grid
             .field
               label Phone Number *
               input(type="tel" name="phoneNumber" required value=user.phoneNumber || '' placeholder="e.g. 0712345678")
-              .hint This phone number is bound to the account for password resets.
+              .hint Used as the default password when the account is created or reset by admin.
             .field
               label Email (optional)
               input(type="email" name="email" value=user.email || '')
 
-        .form-section
-          .form-section-title Password
-          .form-grid
-            .field
-              label= user.id ? 'New Password (leave blank to keep current)' : 'Password (leave blank to use phone number)'
-              input(type="password" name="password" autocomplete="new-password")
-              .hint If left blank, the phone number above becomes the default password.
+        if !user.id
+          .form-section
+            .form-section-title Password
+            .form-grid
+              .field
+                label Initial Password
+                input(type="password" name="password" autocomplete="new-password")
+                .hint Leave blank to use phone number as the initial password.
 
         .form-section
           .form-section-title Account Settings
@@ -47,27 +48,21 @@ block content
               .field
                 label Account Status
                 .checkbox-row
-                  input(type="checkbox" name="isActive" id="isActive" checked=user.isActive !== false)
+                  input(type="checkbox" name="isActive" id="isActive" checked=(user.isActive !== false))
                   label(for="isActive") Active — this user can log in
 
-        #permsBlock
+        div#permsBlock
           .form-section
-            .form-section-title
-              | Custom Permissions
-            p(style="font-size:12.5px; color:var(--ink-500); margin:0 0 14px;")
-              | Staff accounts can only see and act on the modules checked below.
-              br
-              | Administrators always have full, unrestricted access.
+            .form-section-title Custom Permissions
+            p(style="font-size:12.5px; color:var(--ink-500); margin:0 0 14px; line-height:1.6")
+              | Applies to staff accounts only. Administrators always have full access.
             .perm-wrap
               table.perm-table
                 thead
                   tr
                     th(style="text-align:left") Module
-                    th Add
-                    th Edit
-                    th Delete
-                    th View
-                    th Print
+                    each act in actions
+                      th= act.replace('can','')
                 tbody
                   each mod in modules
                     tr

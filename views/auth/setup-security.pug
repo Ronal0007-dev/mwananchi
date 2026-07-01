@@ -1,0 +1,34 @@
+extends ../layout
+
+block content
+  .card(style="max-width:560px; margin:0 auto")
+    .card__header
+      h2 🔐 Setup Security Question
+      a.btn.btn-outline.btn-sm(href="/dashboard") ← Dashboard
+
+    .card__body
+      p(style="font-size:13.5px; color:var(--ink-500); margin:0 0 20px; line-height:1.6")
+        | As the super administrator you cannot have your password reset by anyone else.
+        br
+        | Set a security question below — you will be asked to answer it to recover your password.
+
+      form(action="/auth/setup-security" method="POST")
+        .form-section
+          .form-section-title Security Question
+          .field
+            label Choose a security question *
+            select(name="securityQuestion" required)
+              option(value="") — Select a question —
+              each q in questions
+                option(value=q)= q
+          .field(style="margin-top:14px")
+            label Your answer *
+            input(type="text" name="securityAnswer" required autocomplete="off" placeholder="Type your answer...")
+            .hint Your answer is case-insensitive and stored securely.
+          .field(style="margin-top:14px")
+            label Confirm your answer *
+            input(type="text" name="confirmAnswer" required autocomplete="off" placeholder="Repeat your answer...")
+
+        .form-actions
+          button.btn.btn-primary(type="submit") 💾 Save Security Question
+          a.btn.btn-outline(href="/dashboard") Cancel

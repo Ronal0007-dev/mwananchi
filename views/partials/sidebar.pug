@@ -1,42 +1,44 @@
-.sidebar#sidebar
+nav.sidebar#sidebar(role="navigation" aria-label="Main navigation")
   .sidebar__brand
-    img.crest-logo(src="/public/images/dcc-logo.jpg" alt="City Council of Dodoma")
-    .name Dodoma City Council
-    .sub CCD - Mwananchi+
+    img.crest-logo(src="/public/images/dcc-logo.jpg" alt="City Council of Dodoma crest")
+    .sidebar__brand-text
+      .name Dodoma City Council
+      .sub CCD - Mwananchi+
 
   nav
-    .group-label
-      span.nav-label-text Overview
+    .nav-group-label Overview
     a.navlink(href="/dashboard" class=(currentPath === '/dashboard' ? 'active' : ''))
-      span.ic ▦
-      span.nav-label-text Dashboard
+      span.ic(aria-hidden="true") ▦
+      span.sidebar__label Dashboard
 
-    .group-label
-      span.nav-label-text Records
+    .nav-group-label Records
     if can('citizens', 'canView')
       a.navlink(href="/citizens" class=(currentPath && currentPath.startsWith('/citizens') ? 'active' : ''))
-        span.ic ☰
-        span.nav-label-text Mwananchi+
+        span.ic(aria-hidden="true") ☰
+        span.sidebar__label Mwananchi+
     if can('departments', 'canView')
       a.navlink(href="/departments" class=(currentPath && currentPath.startsWith('/departments') ? 'active' : ''))
-        span.ic ▣
-        span.nav-label-text Departments
+        span.ic(aria-hidden="true") ▣
+        span.sidebar__label Departments
 
     if currentUser && currentUser.role === 'admin'
-      .group-label
-        span.nav-label-text Administration
+      .nav-group-label Administration
       a.navlink(href="/users" class=(currentPath && currentPath.startsWith('/users') ? 'active' : ''))
-        span.ic ◎
-        span.nav-label-text Manage Users
+        span.ic(aria-hidden="true") ◎
+        span.sidebar__label Manage Users
+      if currentUser && currentUser.isSuperAdmin
+        a.navlink(href="/auth/setup-security" class=(currentPath && currentPath.startsWith("/auth/setup-security") ? "active" : ""))
+          span.ic(aria-hidden="true") 🔐
+          span.sidebar__label Security Question
 
   .sidebar__footer
     if currentUser
       .sidebar__user
-        .avatar= currentUser.fullName.split(' ').map(n => n[0]).slice(0,2).join('').toUpperCase()
-        .who
+        .avatar(aria-hidden="true")= currentUser.fullName.split(' ').map(function(n){ return n[0]; }).slice(0,2).join('').toUpperCase()
+        .sidebar__user-info
           .uname= currentUser.fullName
-          .role= currentUser.role
+          .urole= currentUser.role
     form(action="/auth/logout" method="POST")
       button.btn-logout(type="submit")
-        span ⏻
-        span.logout-text Log out
+        span(aria-hidden="true") ⏻
+        span.logout-label Log out

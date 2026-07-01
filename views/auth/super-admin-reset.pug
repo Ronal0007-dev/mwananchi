@@ -1,0 +1,61 @@
+doctype html
+html(lang="en")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    title Super Admin Reset · Dodoma CC
+    link(href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet")
+    link(rel="stylesheet" href="/public/css/style.css")
+    link(rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css")
+
+  body
+    .auth-wrap
+      .auth-card
+        img.auth-logo(src="/public/images/dcc-logo.jpg" alt="City Council of Dodoma")
+        h1 Super Admin Reset
+        p.sub
+          if step === 'identify'
+            | Enter your super administrator username
+          else if step === 'question'
+            | Answer your security question
+          else
+            | Set your new password
+
+        if step === 'identify'
+          form(action="/auth/super-admin-reset/identify" method="POST")
+            .field
+              label Super Admin Username
+              input(type="text" name="username" required autofocus autocomplete="username")
+            button.btn.btn-primary.btn-full(type="submit") Continue →
+
+        else if step === 'question'
+          .security-question-box
+            p.sq-label Security Question:
+            p.sq-text= question
+          form(action="/auth/super-admin-reset/verify" method="POST")
+            .field
+              label Your Answer
+              input(type="text" name="securityAnswer" required autofocus autocomplete="off")
+            button.btn.btn-primary.btn-full(type="submit") Verify Answer →
+
+        else if step === 'newpass'
+          form(action="/auth/super-admin-reset/change" method="POST")
+            .field
+              label New Password (min. 8 characters)
+              input(type="password" name="newPassword" required minlength="8" autocomplete="new-password")
+            .field
+              label Confirm New Password
+              input(type="password" name="confirmPassword" required minlength="8" autocomplete="new-password")
+            button.btn.btn-primary.btn-full(type="submit") Change Password
+
+        a.back-link(href="/auth/login") ← Back to login
+
+    - var _success = (success && success.length) ? success : []
+    - var _error   = (error   && error.length)   ? error   : []
+    script.
+      window.__flash = {
+        success: !{JSON.stringify(_success)},
+        error:   !{JSON.stringify(_error)}
+      };
+    script(src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer)
+    script(src="/public/js/app.js" defer)

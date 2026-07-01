@@ -3,7 +3,7 @@ extends ../layout
 block content
   .card
     .card__header
-      h2 Mwananchi+
+      h2 Mwananchi+ Records
         span.badge.role-staff(style="margin-left:10px;font-size:13px") #{totalRecords} records
       .gap-8
         if can('citizens', 'canPrint')
@@ -43,7 +43,7 @@ block content
               //- th Street
               th Department / Title
               th Status
-              th Complaint/Suggestion
+              th Complaint
               th.no-print Actions
           tbody
             each c, i in citizens
@@ -68,12 +68,12 @@ block content
                 td.no-print
                   .row-actions
                     if can('citizens', 'canView')
-                      a.btn.btn-outline.btn-sm#view(href=`/citizens/${c.id}` title='view') 🧾
+                      a.btn.btn-outline.btn-sm#view(href=`/citizens/${c.id}` title="View") 📝
                     if can('citizens', 'canEdit')
-                      a.btn.btn-outline.btn-sm#edit(href=`/citizens/${c.id}/edit` title='edit') 📝
+                      a.btn.btn-outline.btn-sm#edit(href=`/citizens/${c.id}/edit` title="Edit") ✏️
                     if can('citizens', 'canDelete')
-                      form(action=`/citizens/${c.id}/delete` method="POST" onsubmit="return confirm('Delete this citizen record? This cannot be undone.')")
-                        button.btn.btn-danger.btn-sm#delete(type="submit" title='delete') 🗑️
+                      form(action=`/citizens/${c.id}/delete` method="POST" class="swal-confirm-form" data-title="Delete Citizen Record?" data-text="This record will be permanently removed. This cannot be undone." data-confirm="Yes, Delete" data-icon="warning")
+                        button.btn.btn-danger.btn-sm#delete(type="submit" title="Delete") 🗑️
 
       .pagination
         if page > 1

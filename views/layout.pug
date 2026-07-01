@@ -3,103 +3,42 @@ html(lang="en")
   head
     meta(charset="UTF-8")
     meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    meta(name="theme-color" content="#0B3D2E")
     title= title + ' · Dodoma CC'
     link(rel="preconnect" href="https://fonts.googleapis.com")
-    link(href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet")
+    link(href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet")
     link(rel="stylesheet" href="/public/css/style.css")
+    //- SweetAlert2
+    link(rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css")
 
   body
-    //- Sidebar overlay (mobile tap-to-close)
     .sidebar-overlay#sidebarOverlay
 
-    .shell
+    .app-layout
       include partials/sidebar
 
       .main#mainContent
-        .topbar
-          button.topbar__toggle#sidebarToggle(title="Toggle navigation" aria-label="Toggle navigation")
-            | ☰
+        header.topbar
+          button.topbar__hamburger#sidebarToggle(
+            type="button"
+            aria-label="Toggle navigation"
+            aria-expanded="false"
+            aria-controls="sidebar"
+          ) ☰
           h1.topbar__title= title
           span.topbar__date#topbarDate
 
         .content
-          if success && success.length
-            each msg in success
-              .flash.success= msg
-          if error && error.length
-            each msg in error
-              .flash.error= msg
-
           block content
 
+    //- Pass flash messages to JS as JSON so SweetAlert can pick them up
+    - var _success = (success && success.length) ? success : []
+    - var _error   = (error   && error.length)   ? error   : []
     script.
-      (function () {
-        var sidebar  = document.getElementById('sidebar');
-        var main     = document.getElementById('mainContent');
-        var overlay  = document.getElementById('sidebarOverlay');
-        var toggle   = document.getElementById('sidebarToggle');
-        var MOBILE_BP = 860;
+      window.__flash = {
+        success: !{JSON.stringify(_success)},
+        error:   !{JSON.stringify(_error)}
+      };
 
-        // ---- Date in topbar ----
-        var d = new Date();
-        var opts = { weekday:'short', year:'numeric', month:'short', day:'numeric' };
-        var el = document.getElementById('topbarDate');
-        if (el) el.textContent = d.toLocaleDateString(undefined, opts);
-
-        // ---- Restore desktop collapsed state ----
-        var collapsed = localStorage.getItem('sidebarCollapsed') === 'true';
-        if (window.innerWidth > MOBILE_BP && collapsed) {
-          sidebar.classList.add('collapsed');
-          main.classList.add('sidebar-collapsed');
-        }
-
-        function isMobile() { return window.innerWidth <= MOBILE_BP; }
-
-        function openMobile() {
-          sidebar.classList.add('mobile-open');
-          overlay.classList.add('visible');
-          document.body.style.overflow = 'hidden';
-        }
-        function closeMobile() {
-          sidebar.classList.remove('mobile-open');
-          overlay.classList.remove('visible');
-          document.body.style.overflow = '';
-        }
-        function toggleDesktop() {
-          var isNowCollapsed = sidebar.classList.toggle('collapsed');
-          main.classList.toggle('sidebar-collapsed', isNowCollapsed);
-          localStorage.setItem('sidebarCollapsed', isNowCollapsed);
-        }
-
-        toggle.addEventListener('click', function () {
-          if (isMobile()) {
-            sidebar.classList.contains('mobile-open') ? closeMobile() : openMobile();
-          } else {
-            toggleDesktop();
-          }
-        });
-
-        overlay.addEventListener('click', closeMobile);
-
-        // Close mobile drawer on nav link click
-        sidebar.querySelectorAll('a.navlink').forEach(function(link) {
-          link.addEventListener('click', function() {
-            if (isMobile()) closeMobile();
-          });
-        });
-
-        // On resize crossing the breakpoint, clean up state
-        window.addEventListener('resize', function () {
-          if (!isMobile()) {
-            closeMobile();
-            document.body.style.overflow = '';
-            if (localStorage.getItem('sidebarCollapsed') === 'true') {
-              sidebar.classList.add('collapsed');
-              main.classList.add('sidebar-collapsed');
-            } else {
-              sidebar.classList.remove('collapsed');
-              main.classList.remove('sidebar-collapsed');
-            }
-          }
-        });
-      })();
+    script(src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer)
+    script(src="/public/js/app.js" defer)

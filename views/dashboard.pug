@@ -44,7 +44,7 @@ block content
                   span.badge(class=c.status)= c.status.replace('_',' ')
                 td.no-print
                   if can('citizens', 'canView')
-                    a.btn.btn-outline.btn-sm(href=`/citizens/${c.id}`) View
+                    a.btn.btn-outline.btn-sm#view(href=`/citizens/${c.id}` title="View") 📝
     else
       .empty-state
         .ic ◌

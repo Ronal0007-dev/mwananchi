@@ -25,7 +25,7 @@ block content
                   div
                     strong= u.fullName
                     if u.isSuperAdmin
-                      span.badge.role-admin(style="margin-left:6px;font-size:10.5px") ⚑ Super Admin
+                      span.badge.role-admin(style="margin-left:6px;font-size:10px") ⚑ Super Admin
                   .cell-muted= u.email || ''
                 td= u.username
                 td= u.phoneNumber
@@ -39,14 +39,45 @@ block content
                 td
                   .row-actions
                     if u.isSuperAdmin
-                      span.cell-muted(style="font-size:12px") Protected
+                      span.cell-muted(style="font-size:12px; font-style:italic") Protected account
                     else
-                      a.btn.btn-outline.btn-sm(href=`/users/${u.id}/edit`) Edit / Permissions
+                      a.btn.btn-outline.btn-sm#edit(href=`/users/${u.id}/edit` title="Edit") ✏️
+                      //- a.btn.btn-outline.btn-sm#reset-password(href=`/users/${u.id}/reset-password` title="Reset Password") ↺
+                      form(
+                        action=`/users/${u.id}/reset-password`
+                        method="POST"
+                        class="swal-confirm-form"
+                        data-title="Reset Password?"
+                        data-text=`This will reset "${u.fullName}"'s password back to their phone number (${u.phoneNumber}). They should change it after logging in.`
+                        data-confirm="Yes, Reset It"
+                        data-icon="warning"
+                      )
+                        button.btn.btn-outline.btn-sm#reset-password(type="submit" style="color:var(--gold-500);border-color:var(--gold-500)") ↺
                       if u.id !== currentUser.id
-                        form(action=`/users/${u.id}/delete` method="POST" onsubmit="return confirm('Delete this user account? This cannot be undone.')")
-                          button.btn.btn-danger.btn-sm(type="submit") Delete
+                        form(
+                          action=`/users/${u.id}/delete`
+                          method="POST"
+                          class="swal-confirm-form"
+                          data-title="Delete User?"
+                          data-text=`"${u.fullName}" will be permanently removed. This cannot be undone.`
+                          data-confirm="Yes, Delete"
+                          data-icon="warning"
+                        )
+                          button.btn.btn-danger.btn-sm#delete(type="submit" title="Delete") 🗑️ 
     else
       .empty-state
         .ic ◎
         h3 No users yet
         p Add users with the button above.
+
+  //- Super admin section for their own security question
+  if currentUser && currentUser.isSuperAdmin
+    .card
+      .card__header
+        h2 🔐 Super Admin Security
+      .card__body
+        p(style="font-size:13.5px; color:var(--ink-500); line-height:1.6; margin:0 0 14px")
+          | As the super administrator, you can only reset your own password using a security question.
+          br
+          | Make sure you have set one up before you are locked out.
+        a.btn.btn-primary(href="/auth/setup-security") Setup / Update Security Question
