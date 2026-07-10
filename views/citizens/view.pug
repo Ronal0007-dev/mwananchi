@@ -6,41 +6,42 @@ block content
       h2 Citizen Record
       .gap-8.flex-wrap
         if can('citizens', 'canPrint')
-          a.btn.btn-gold.btn-sm(href=`/citizens/${citizen.id}/print` target="_blank") ⎙ Print
-        if can('citizens', 'canEdit')
+          a.btn.btn-outline.btn-sm(href=`/citizens/${citizen.id}/print` target="_blank") ⎙ Print Record
+        if isAdmin && can('citizens', 'canEdit')
           a.btn.btn-outline.btn-sm(href=`/citizens/${citizen.id}/edit`) Edit
         a.btn.btn-outline.btn-sm(href="/citizens") ← Back
 
     .card__body
+
       .form-section
         .form-section-title Personal Details
         .form-grid
           .field
             label Full Name
-            div= citizen.fullName
+            p.field-val= citizen.fullName
           .field
             label Phone Number
-            div= citizen.phoneNumber
+            p.field-val= citizen.phoneNumber
 
       .form-section
         .form-section-title Location
         .form-grid
           .field
             label Ward
-            div= citizen.Ward ? citizen.Ward.wardName : '—'
+            p.field-val= citizen.Ward ? citizen.Ward.wardName : '—'
           .field
             label Street
-            div= citizen.streetName
+            p.field-val= citizen.streetName
 
       .form-section
         .form-section-title Department
         .form-grid
           .field
             label Department
-            div= citizen.Department ? citizen.Department.departmentName : 'Unassigned'
+            p.field-val= citizen.Department ? citizen.Department.departmentName : 'Unassigned'
           .field
             label Title
-            div= citizen.Title ? citizen.Title.titleName : '—'
+            p.field-val= citizen.Title ? citizen.Title.titleName : '—'
 
       .form-section
         .form-section-title Status & Complaint
@@ -51,11 +52,89 @@ block content
               span.badge(class=citizen.status)= citizen.status.replace('_',' ')
           .field
             label Date Recorded
-            div= new Date(citizen.createdAt).toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'})
+            p.field-val= new Date(citizen.createdAt).toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'})
         .field.mt-8
           label Complaint / Suggestion
-          div(style="white-space:pre-wrap; line-height:1.6")= citizen.complaint || 'No complaint or suggestion recorded.'
+          .complaint-text= citizen.complaint || 'No complaint or suggestion recorded.'
+
+      //- ══════════════ CONSENT FORM SECTION ══════════════
+      if citizen.status === 'resolved'
+        .form-section
+          .form-section-title
+            | 📄 Signed Consent Form
+
+          if citizen.consentForm
+            //- ── Form is uploaded ──
+            .consent-card.consent-card--uploaded
+              .consent-card__icon 📄
+              .consent-card__info
+                .consent-card__name= citizen.consentFormOriginalName || citizen.consentForm
+                .consent-card__meta
+                  | Uploaded #{citizen.consentUploadedAt ? new Date(citizen.consentUploadedAt).toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}) : ''}
+              .consent-card__actions
+                a.btn.btn-primary.btn-sm(href=`/citizens/${citizen.id}/consent/view` target="_blank") 👁 View Form
+                a.btn.btn-outline.btn-sm(href=`/citizens/${citizen.id}/consent/view` target="_blank" onclick="setTimeout(()=>window.print&&window.print(),800);return false;") ⎙ Print Form
+                //- Remove button — admin only
+                if isAdmin
+                  form(
+                    action=`/citizens/${citizen.id}/remove-consent`
+                    method="POST"
+                    class="swal-confirm-form"
+                    data-title="Remove Consent Form?"
+                    data-text="The uploaded consent form will be permanently deleted. You can upload a new one afterwards."
+                    data-confirm="Yes, Remove"
+                    data-icon="warning"
+                  )
+                    button.btn.btn-danger.btn-sm(type="submit") ✕ Remove
+
+          else
+            //- ── No form yet ──
+            if isAdmin
+              //- Upload panel (admin only)
+              .consent-card.consent-card--empty
+                .consent-card__icon.muted 📋
+                .consent-card__info
+                  .consent-card__name No consent form uploaded yet
+                  .consent-card__meta Upload the signed consent form received from the citizen (PDF, JPG, or PNG — max 10 MB).
+                .consent-card__actions
+                  label.btn.btn-gold.btn-sm(for="consentFileInput" style="cursor:pointer") ⬆ Upload Form
+              form#consentUploadForm(action=`/citizens/${citizen.id}/upload-consent` method="POST" enctype="multipart/form-data")
+                input#consentFileInput(
+                  type="file"
+                  name="consentForm"
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  style="display:none"
+                  onchange="handleConsentFileSelect(this)"
+                )
+              .consent-preview#consentPreview(style="display:none; margin-top:12px;")
+                .consent-preview__name#consentFileName
+                button.btn.btn-primary.btn-sm(type="button" onclick="submitConsentUpload()") ✓ Confirm Upload
+                button.btn.btn-outline.btn-sm(type="button" onclick="cancelConsentUpload()") Cancel
+
+            else
+              .consent-card.consent-card--empty
+                .consent-card__icon.muted 📋
+                .consent-card__info
+                  .consent-card__name No consent form uploaded yet
+                  .consent-card__meta The administrator has not yet uploaded the signed consent form.
 
       .field.mt-8
         label Recorded By
-        div.cell-muted= (citizen.createdBy ? citizen.createdBy.fullName : 'Unknown') + ' · ' + new Date(citizen.createdAt).toLocaleString()
+        p.cell-muted= (citizen.createdBy ? citizen.createdBy.fullName : 'Unknown') + ' · ' + new Date(citizen.createdAt).toLocaleString()
+
+  script.
+    function handleConsentFileSelect(input) {
+      var preview  = document.getElementById('consentPreview');
+      var nameEl   = document.getElementById('consentFileName');
+      if (input.files && input.files[0]) {
+        nameEl.textContent = '📎 ' + input.files[0].name + ' (' + (input.files[0].size / 1024).toFixed(1) + ' KB)';
+        preview.style.display = 'flex';
+      }
+    }
+    function submitConsentUpload() {
+      document.getElementById('consentUploadForm').submit();
+    }
+    function cancelConsentUpload() {
+      document.getElementById('consentFileInput').value = '';
+      document.getElementById('consentPreview').style.display = 'none';
+    }

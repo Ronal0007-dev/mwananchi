@@ -7,7 +7,8 @@ block content
       a.btn.btn-outline.btn-sm(href="/citizens") ← Back to list
 
     .card__body
-      form(action=formAction method="POST")
+      //- enctype must be multipart so file upload works when status=resolved
+      form#citizenForm(action=formAction method="POST" enctype=(citizen.id ? "multipart/form-data" : undefined))
 
         .form-section
           .form-section-title Personal Details
@@ -53,16 +54,57 @@ block content
         if citizen.id
           .form-section
             .form-section-title Status
-            .field
-              label Complaint Status
-              select(name="status")
-                option(value="pending"     selected=(citizen.status === 'pending'))     Pending
-                option(value="in_progress" selected=(citizen.status === 'in_progress')) In Progress
-                option(value="resolved"    selected=(citizen.status === 'resolved'))    Resolved
+            .form-grid
+              .field
+                label Complaint Status
+                select#statusSelect(name="status" onchange="handleStatusChange(this.value)")
+                  option(value="pending"     selected=(citizen.status === 'pending'))     Pending
+                  option(value="in_progress" selected=(citizen.status === 'in_progress')) In Progress
+                  option(value="resolved"    selected=(citizen.status === 'resolved'))    Resolved
+
+            //- ══════════ CONSENT FORM UPLOAD (shown when status = resolved) ══════════
+            #consentUploadSection(style=(citizen.status === 'resolved' ? '' : 'display:none'))
+              .consent-form-divider
+                span 📄 Signed Consent Form
+
+              if citizen.consentForm
+                //- Already has a form — show it, allow replacement
+                .consent-card.consent-card--uploaded(style="margin-bottom:12px")
+                  .consent-card__icon 📄
+                  .consent-card__info
+                    .consent-card__name= citizen.consentFormOriginalName || citizen.consentForm
+                    .consent-card__meta Currently uploaded · replace by choosing a new file below
+                  .consent-card__actions
+                    a.btn.btn-outline.btn-sm(href=`/citizens/${citizen.id}/consent/view` target="_blank") 👁 View
+              else
+                .consent-upload-notice
+                  span.consent-notice-icon 📋
+                  span You are marking this complaint as&nbsp;
+                  strong resolved
+                  | . Upload the signed consent form received from the citizen.
+
+              .consent-upload-dropzone#consentDropzone(onclick="document.getElementById('consentFileInput').click()")
+                .consent-dropzone-icon ⬆
+                .consent-dropzone-text
+                  strong Click to choose a file
+                  span  or drag and drop here
+                .consent-dropzone-hint PDF, JPG or PNG · max 10 MB
+                input#consentFileInput(
+                  type="file"
+                  name="consentForm"
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  style="display:none"
+                  onchange="handleFileChosen(this)"
+                )
+
+              //- Preview bar (appears after file selected)
+              .consent-preview#consentPreview(style="display:none")
+                .consent-preview__name#consentPreviewName
+                button.btn.btn-outline.btn-sm(type="button" onclick="clearFile()") ✕ Clear
 
         .form-section
           .form-section-title Complaint / Suggestion
-          .field.col-span-2
+          .field
             label Complaint or Suggestion
             textarea(name="complaint" placeholder="Describe the citizen's complaint or suggestion in detail...")= citizen.complaint || ''
 
@@ -71,8 +113,9 @@ block content
           a.btn.btn-outline(href="/citizens") Cancel
 
   script.
-    var deptSelect  = document.getElementById('departmentSelect');
-    var titleSelect = document.getElementById('titleSelect');
+    /* ── Department → Title cascade ── */
+    var deptSelect     = document.getElementById('departmentSelect');
+    var titleSelect    = document.getElementById('titleSelect');
     var currentTitleId = '!{citizen.titleId || ""}';
 
     function populateTitles() {
@@ -97,5 +140,76 @@ block content
         titleSelect.appendChild(o);
       });
     }
-    deptSelect.addEventListener('change', populateTitles);
-    populateTitles();
+    if (deptSelect) {
+      deptSelect.addEventListener('change', populateTitles);
+      populateTitles();
+    }
+
+    /* ── Status change → show/hide consent upload panel ── */
+    function handleStatusChange(val) {
+      var section = document.getElementById('consentUploadSection');
+      if (!section) return;
+      section.style.display = val === 'resolved' ? 'block' : 'none';
+      if (val !== 'resolved') clearFile();
+    }
+
+    /* ── Drag & drop on the dropzone ── */
+    var dropzone = document.getElementById('consentDropzone');
+    if (dropzone) {
+      dropzone.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        dropzone.classList.add('is-drag-over');
+      });
+      dropzone.addEventListener('dragleave', function() {
+        dropzone.classList.remove('is-drag-over');
+      });
+      dropzone.addEventListener('drop', function(e) {
+        e.preventDefault();
+        dropzone.classList.remove('is-drag-over');
+        var files = e.dataTransfer.files;
+        if (files.length) {
+          var input = document.getElementById('consentFileInput');
+          // Assign dropped file to the input via DataTransfer
+          var dt = new DataTransfer();
+          dt.items.add(files[0]);
+          input.files = dt.files;
+          handleFileChosen(input);
+        }
+      });
+    }
+
+    /* ── File chosen — show preview bar ── */
+    function handleFileChosen(input) {
+      if (!input.files || !input.files[0]) return;
+      var file    = input.files[0];
+      var maxSize = 10 * 1024 * 1024;
+      if (file.size > maxSize) {
+        alert('File is too large. Maximum size is 10 MB.');
+        input.value = '';
+        return;
+      }
+      var allowed = ['.pdf','.jpg','.jpeg','.png'];
+      var ext = file.name.toLowerCase().slice(file.name.lastIndexOf('.'));
+      if (!allowed.includes(ext)) {
+        alert('Only PDF, JPG, and PNG files are allowed.');
+        input.value = '';
+        return;
+      }
+      var preview = document.getElementById('consentPreview');
+      var nameEl  = document.getElementById('consentPreviewName');
+      nameEl.textContent = '📎 ' + file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)';
+      preview.style.display = 'flex';
+      // Update dropzone text to show selected file
+      var dropText = dropzone.querySelector('.consent-dropzone-text');
+      if (dropText) dropText.innerHTML = '<strong>✓ ' + file.name + '</strong>';
+    }
+
+    /* ── Clear selected file ── */
+    function clearFile() {
+      var input = document.getElementById('consentFileInput');
+      if (input) input.value = '';
+      var preview = document.getElementById('consentPreview');
+      if (preview) preview.style.display = 'none';
+      var dropText = dropzone && dropzone.querySelector('.consent-dropzone-text');
+      if (dropText) dropText.innerHTML = '<strong>Click to choose a file</strong><span> or drag and drop here</span>';
+    }

@@ -3,7 +3,7 @@ extends ../layout
 block content
   .card
     .card__header
-      h2 Mwananchi+ Records
+      h2 Citizens & Complaints
         span.badge.role-staff(style="margin-left:10px;font-size:13px") #{totalRecords} records
       .gap-8
         if can('citizens', 'canPrint')
@@ -38,12 +38,11 @@ block content
             tr
               th #
               th Full Name
-              //- th Phone
+              th Phone
               th Ward
-              //- th Street
               th Department / Title
               th Status
-              th Complaint
+              th Consent Form
               th.no-print Actions
           tbody
             each c, i in citizens
@@ -51,9 +50,9 @@ block content
                 td.cell-muted= ((page-1)*20) + i + 1
                 td
                   strong= c.fullName
-                //- td= c.phoneNumber
+                  .cell-muted= c.streetName
+                td= c.phoneNumber
                 td= c.Ward ? c.Ward.wardName : '—'
-                //- td= c.streetName
                 td
                   if c.Department
                     div= c.Department.departmentName
@@ -64,16 +63,68 @@ block content
                 td
                   span.badge(class=c.status)= c.status.replace('_',' ')
                 td
-                  span.truncate(title=c.complaint)= c.complaint || '—'
+                  if c.status === 'resolved' && c.consentForm
+                    span.consent-badge ✓ Uploaded
+                  else if c.status === 'resolved' && isAdmin
+                    a.consent-badge-missing(href=`/citizens/${c.id}/edit`) ⚠ Upload required
+                  else if c.status === 'resolved'
+                    span.cell-muted Pending upload
+                  else
+                    span.cell-muted —
+
                 td.no-print
                   .row-actions
-                    if can('citizens', 'canView')
-                      a.btn.btn-outline.btn-sm#view(href=`/citizens/${c.id}` title="View") 📝
-                    if can('citizens', 'canEdit')
-                      a.btn.btn-outline.btn-sm#edit(href=`/citizens/${c.id}/edit` title="Edit") ✏️
-                    if can('citizens', 'canDelete')
-                      form(action=`/citizens/${c.id}/delete` method="POST" class="swal-confirm-form" data-title="Delete Citizen Record?" data-text="This record will be permanently removed. This cannot be undone." data-confirm="Yes, Delete" data-icon="warning")
+                    //- ── Resolved + consent uploaded ──────────────────────
+                    if c.status === 'resolved' && c.consentForm
+                      if can('citizens', 'canView')
+                        a.btn.btn-primary.btn-sm#view-form(href=`/citizens/${c.id}/consent/view` target="_blank" title="View Form") 📄
+                      //- Admin sees full set too
+                      if isAdmin
+                        a.btn.btn-outline.btn-sm#view(href=`/citizens/${c.id}` title="View") 👁️
+                        //- a.btn.btn-outline.btn-sm#edit(href=`/citizens/${c.id}/edit` title="Edit") ✏️
+                        form(
+                          action=`/citizens/${c.id}/delete`
+                          method="POST"
+                          class="swal-confirm-form"
+                          data-title="Delete Citizen Record?"
+                          data-text=`"${c.fullName}" and their consent form will be permanently removed.`
+                          data-confirm="Yes, Delete"
+                          data-icon="warning"
+                        )
+                          button.btn.btn-danger.btn-sm#delete(type="submit" title="Delete") 🗑️
+
+                    //- ── Resolved, no consent yet — admin must upload ─────
+                    else if c.status === 'resolved' && !c.consentForm && isAdmin
+                      a.btn.btn-gold.btn-sm#upload(href=`/citizens/${c.id}/edit` title="Upload Form") ⬆ Upload Form
+                      a.btn.btn-outline.btn-sm#view(href=`/citizens/${c.id}` title="View") 👁️
+                      form(
+                        action=`/citizens/${c.id}/delete`
+                        method="POST"
+                        class="swal-confirm-form"
+                        data-title="Delete Citizen Record?"
+                        data-text="This record will be permanently removed."
+                        data-confirm="Yes, Delete"
+                        data-icon="warning"
+                      )
                         button.btn.btn-danger.btn-sm#delete(type="submit" title="Delete") 🗑️
+
+                    //- ── Normal (pending / in_progress) — permission-based ─
+                    else
+                      if can('citizens', 'canView')
+                        a.btn.btn-outline.btn-sm#view(href=`/citizens/${c.id}` title="View") 👁️
+                      if can('citizens', 'canEdit')
+                        a.btn.btn-outline.btn-sm#edit(href=`/citizens/${c.id}/edit` title="Edit") ✏️
+                      if can('citizens', 'canDelete')
+                        form(
+                          action=`/citizens/${c.id}/delete`
+                          method="POST"
+                          class="swal-confirm-form"
+                          data-title="Delete Citizen Record?"
+                          data-text="This record will be permanently removed. This cannot be undone."
+                          data-confirm="Yes, Delete"
+                          data-icon="warning"
+                        )
+                          button.btn.btn-danger.btn-sm#delete(type="submit" title="Delete" data-text="This record will be permanently removed. This cannot be undone.") 🗑️
 
       .pagination
         if page > 1

@@ -1,0 +1,37 @@
+extends ../layout
+
+block content
+  .card
+    .card__header
+      h2 📄 Consent Form — #{citizen.fullName}
+      .gap-8
+        a.btn.btn-gold.btn-sm(href="#" onclick="window.print(); return false;") ⎙ Print
+        a.btn.btn-outline.btn-sm(href=`/citizens/${citizen.id}/consent/file` download=citizen.consentFormOriginalName || 'consent-form') ⬇ Download
+        a.btn.btn-outline.btn-sm(href=`/citizens/${citizen.id}`) ← Back to Record
+
+    //- Citizen quick-info strip
+    .consent-info-strip
+      .consent-info-item
+        span.consent-info-label Name
+        span= citizen.fullName
+      .consent-info-item
+        span.consent-info-label Ward
+        span= citizen.Ward ? citizen.Ward.wardName : '—'
+      .consent-info-item
+        span.consent-info-label Department
+        span= citizen.Department ? citizen.Department.departmentName : 'Unassigned'
+      .consent-info-item
+        span.consent-info-label Status
+        span.badge.resolved Resolved
+
+    //- File viewer
+    if isPdf
+      .consent-viewer
+        iframe.consent-iframe(
+          src=fileUrl
+          title="Consent Form PDF"
+          frameborder="0"
+        )
+    else
+      .consent-viewer.consent-viewer--image
+        img.consent-image(src=fileUrl alt="Consent Form")
