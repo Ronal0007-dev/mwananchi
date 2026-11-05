@@ -8,27 +8,31 @@ nav.sidebar#sidebar(role="navigation" aria-label="Main navigation")
   nav
     .nav-group-label Overview
     a.navlink(href="/dashboard" class=(currentPath === '/dashboard' ? 'active' : ''))
-      span.ic(aria-hidden="true") ▦
+      span.ic.material-symbols-outlined(aria-hidden="true") dashboard
       span.sidebar__label Dashboard
 
     .nav-group-label Records
     if can('citizens', 'canView')
       a.navlink(href="/citizens" class=(currentPath && currentPath.startsWith('/citizens') ? 'active' : ''))
-        span.ic(aria-hidden="true") ☰
+        span.ic.material-symbols-outlined(aria-hidden="true") groups
         span.sidebar__label Mwananchi+
     if can('departments', 'canView')
       a.navlink(href="/departments" class=(currentPath && currentPath.startsWith('/departments') ? 'active' : ''))
-        span.ic(aria-hidden="true") ▣
+        span.ic.material-symbols-outlined(aria-hidden="true") apartment
         span.sidebar__label Departments
+    if can('wards', 'canView')
+      a.navlink(href="/wards" class=(currentPath && currentPath.startsWith('/wards') ? 'active' : ''))
+        span.ic.material-symbols-outlined(aria-hidden="true") location_city
+        span.sidebar__label Wards
 
     if currentUser && currentUser.role === 'admin'
       .nav-group-label Administration
       a.navlink(href="/users" class=(currentPath && currentPath.startsWith('/users') ? 'active' : ''))
-        span.ic(aria-hidden="true") ◎
+        span.ic.material-symbols-outlined(aria-hidden="true") manage_accounts
         span.sidebar__label Manage Users
       if currentUser && currentUser.isSuperAdmin
         a.navlink(href="/auth/setup-security" class=(currentPath && currentPath.startsWith("/auth/setup-security") ? "active" : ""))
-          span.ic(aria-hidden="true") 🔐
+          span.ic.material-symbols-outlined(aria-hidden="true") security
           span.sidebar__label Security Question
 
   .sidebar__footer
@@ -40,5 +44,5 @@ nav.sidebar#sidebar(role="navigation" aria-label="Main navigation")
           .urole= currentUser.role
     form(action="/auth/logout" method="POST")
       button.btn-logout(type="submit")
-        span(aria-hidden="true") ⏻
+        span.material-symbols-outlined(aria-hidden="true") logout
         span.logout-label Log out

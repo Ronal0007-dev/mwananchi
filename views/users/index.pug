@@ -5,7 +5,9 @@ block content
     .card__header
       h2 System Users
         span.badge.role-staff(style="margin-left:10px;font-size:13px") #{users.length} accounts
-      a.btn.btn-gold.btn-sm(href="/users/new") + Add User
+      a.btn.btn-gold.btn-sm(href="/users/new")
+        span.material-symbols-outlined(aria-hidden="true") person_add
+        |  Add User
 
     if users.length
       .table-wrap
@@ -25,7 +27,9 @@ block content
                   div
                     strong= u.fullName
                     if u.isSuperAdmin
-                      span.badge.role-admin(style="margin-left:6px;font-size:10px") ⚑ Super Admin
+                      span.badge.role-admin(style="margin-left:6px;font-size:10px")
+                        span.material-symbols-outlined(aria-hidden="true") verified_user
+                        |  Super Admin
                   .cell-muted= u.email || ''
                 td= u.username
                 td= u.phoneNumber
@@ -41,8 +45,8 @@ block content
                     if u.isSuperAdmin
                       span.cell-muted(style="font-size:12px; font-style:italic") Protected account
                     else
-                      a.btn.btn-outline.btn-sm#edit(href=`/users/${u.id}/edit` title="Edit") ✏️
-                      //- a.btn.btn-outline.btn-sm#reset-password(href=`/users/${u.id}/reset-password` title="Reset Password") ↺
+                      a.btn.btn-outline.btn-sm#edit(href=`/users/${u.id}/edit` title="Edit" aria-label="Edit user")
+                        span.material-symbols-outlined(aria-hidden="true") edit
                       form(
                         action=`/users/${u.id}/reset-password`
                         method="POST"
@@ -52,7 +56,8 @@ block content
                         data-confirm="Yes, Reset It"
                         data-icon="warning"
                       )
-                        button.btn.btn-outline.btn-sm#reset-password(type="submit" style="color:var(--gold-500);border-color:var(--gold-500)") ↺
+                        button.btn.btn-outline.btn-sm#reset-password(type="submit" title="Reset Password" aria-label="Reset password" style="color:var(--gold-500);border-color:var(--gold-500)")
+                          span.material-symbols-outlined(aria-hidden="true") restart_alt
                       if u.id !== currentUser.id
                         form(
                           action=`/users/${u.id}/delete`
@@ -63,10 +68,11 @@ block content
                           data-confirm="Yes, Delete"
                           data-icon="warning"
                         )
-                          button.btn.btn-danger.btn-sm#delete(type="submit" title="Delete") 🗑️ 
+                          button.btn.btn-danger.btn-sm#delete(type="submit" title="Delete" aria-label="Delete user")
+                            span.material-symbols-outlined(aria-hidden="true") delete
     else
       .empty-state
-        .ic ◎
+        .ic.material-symbols-outlined(aria-hidden="true") group
         h3 No users yet
         p Add users with the button above.
 
@@ -74,7 +80,9 @@ block content
   if currentUser && currentUser.isSuperAdmin
     .card
       .card__header
-        h2 🔐 Super Admin Security
+        h2
+          span.material-symbols-outlined(aria-hidden="true") security
+          |  Super Admin Security
       .card__body
         p(style="font-size:13.5px; color:var(--ink-500); line-height:1.6; margin:0 0 14px")
           | As the super administrator, you can only reset your own password using a security question.

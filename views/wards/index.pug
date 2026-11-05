@@ -1,0 +1,55 @@
+extends ../layout
+
+block content
+  if can('wards', 'canAdd')
+    .card
+      .card__header
+        h2 Add Ward
+      .card__body
+        form(action="/wards" method="POST")
+          .form-grid
+            .field
+              label Ward Name *
+              input(type="text" name="wardName" required maxlength="255" placeholder="e.g. Majengo")
+          .form-actions
+            button.btn.btn-gold(type="submit")
+              span.material-symbols-outlined(aria-hidden="true") add
+              |  Add Ward
+
+  .card
+    .card__header
+      h2 Wards
+      span.badge.role-staff(style="font-size:13px") #{wards.length} total
+
+    if wards.length
+      .table-wrap
+        table.data
+          thead
+            tr
+              th Ward Name
+              if can('wards', 'canEdit') || can('wards', 'canDelete')
+                th Actions
+          tbody
+            each ward in wards
+              tr
+                td
+                  if can('wards', 'canEdit')
+                    form(id=`ward-edit-${ward.id}` action=`/wards/${ward.id}/edit` method="POST")
+                      input(type="text" name="wardName" required maxlength="255" value=ward.wardName aria-label=`Ward name for ${ward.wardName}`)
+                  else
+                    strong= ward.wardName
+                if can('wards', 'canEdit') || can('wards', 'canDelete')
+                  td
+                    .row-actions.ward-actions
+                      if can('wards', 'canEdit')
+                        button.btn.btn-outline.btn-sm(type="submit" form=`ward-edit-${ward.id}` title="Save ward name" aria-label="Save ward name")
+                          span.material-symbols-outlined(aria-hidden="true") save
+                      if can('wards', 'canDelete')
+                        form(action=`/wards/${ward.id}/delete` method="POST" class="swal-confirm-form" data-title="Delete Ward?" data-text="This ward will be permanently removed. Wards linked to citizen records cannot be deleted." data-confirm="Yes, Delete" data-icon="warning")
+                          button.btn.btn-danger.btn-sm(type="submit" title="Delete ward" aria-label="Delete ward")
+                            span.material-symbols-outlined(aria-hidden="true") delete
+    else
+      .empty-state
+        .ic.material-symbols-outlined(aria-hidden="true") location_city
+        h3 No wards yet
+        p Use the form above to add the first ward.

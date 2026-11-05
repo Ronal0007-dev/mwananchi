@@ -4,7 +4,9 @@ block content
   .card
     .card__header
       h2= citizen.id ? 'Edit Citizen Record' : 'New Citizen Record'
-      a.btn.btn-outline.btn-sm(href="/citizens") ← Back to list
+      a.btn.btn-outline.btn-sm(href="/citizens")
+        span.material-symbols-outlined(aria-hidden="true") arrow_back
+        |  Back to list
 
     .card__body
       //- enctype must be multipart so file upload works when status=resolved
@@ -65,26 +67,30 @@ block content
             //- ══════════ CONSENT FORM UPLOAD (shown when status = resolved) ══════════
             #consentUploadSection(style=(citizen.status === 'resolved' ? '' : 'display:none'))
               .consent-form-divider
-                span 📄 Signed Consent Form
+                span
+                  span.material-symbols-outlined(aria-hidden="true") description
+                  |  Signed Consent Form
 
               if citizen.consentForm
                 //- Already has a form — show it, allow replacement
                 .consent-card.consent-card--uploaded(style="margin-bottom:12px")
-                  .consent-card__icon 📄
+                  .consent-card__icon.material-symbols-outlined(aria-hidden="true") description
                   .consent-card__info
                     .consent-card__name= citizen.consentFormOriginalName || citizen.consentForm
                     .consent-card__meta Currently uploaded · replace by choosing a new file below
                   .consent-card__actions
-                    a.btn.btn-outline.btn-sm(href=`/citizens/${citizen.id}/consent/view` target="_blank") 👁 View
+                    a.btn.btn-outline.btn-sm(href=`/citizens/${citizen.id}/consent/view` target="_blank")
+                      span.material-symbols-outlined(aria-hidden="true") visibility
+                      |  View
               else
                 .consent-upload-notice
-                  span.consent-notice-icon 📋
+                  span                  .consent-notice-icon.material-symbols-outlined(aria-hidden="true") assignment
                   span You are marking this complaint as&nbsp;
                   strong resolved
                   | . Upload the signed consent form received from the citizen.
 
               .consent-upload-dropzone#consentDropzone(onclick="document.getElementById('consentFileInput').click()")
-                .consent-dropzone-icon ⬆
+                .consent-dropzone-icon.material-symbols-outlined(aria-hidden="true") upload
                 .consent-dropzone-text
                   strong Click to choose a file
                   span  or drag and drop here
@@ -100,7 +106,9 @@ block content
               //- Preview bar (appears after file selected)
               .consent-preview#consentPreview(style="display:none")
                 .consent-preview__name#consentPreviewName
-                button.btn.btn-outline.btn-sm(type="button" onclick="clearFile()") ✕ Clear
+                button.btn.btn-outline.btn-sm(type="button" onclick="clearFile()")
+                  span.material-symbols-outlined(aria-hidden="true") close
+                  |  Clear
 
         .form-section
           .form-section-title Complaint / Suggestion
@@ -109,7 +117,9 @@ block content
             textarea(name="complaint" placeholder="Describe the citizen's complaint or suggestion in detail...")= citizen.complaint || ''
 
         .form-actions
-          button.btn.btn-primary(type="submit")= citizen.id ? '💾 Save Changes' : '+ Add Record'
+          button.btn.btn-primary(type="submit")
+            span.material-symbols-outlined(aria-hidden="true")= citizen.id ? 'save' : 'add'
+            |  #{citizen.id ? 'Save Changes' : 'Add Record'}
           a.btn.btn-outline(href="/citizens") Cancel
 
   script.
@@ -197,11 +207,27 @@ block content
       }
       var preview = document.getElementById('consentPreview');
       var nameEl  = document.getElementById('consentPreviewName');
-      nameEl.textContent = '📎 ' + file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)';
+      nameEl.replaceChildren();
+      var fileIcon = document.createElement('span');
+      fileIcon.className = 'material-symbols-outlined';
+      fileIcon.setAttribute('aria-hidden', 'true');
+      fileIcon.textContent = 'attach_file';
+      nameEl.appendChild(fileIcon);
+      nameEl.appendChild(document.createTextNode(' ' + file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)'));
       preview.style.display = 'flex';
       // Update dropzone text to show selected file
       var dropText = dropzone.querySelector('.consent-dropzone-text');
-      if (dropText) dropText.innerHTML = '<strong>✓ ' + file.name + '</strong>';
+      if (dropText) {
+        dropText.replaceChildren();
+        var selectedFile = document.createElement('strong');
+        var checkIcon = document.createElement('span');
+        checkIcon.className = 'material-symbols-outlined';
+        checkIcon.setAttribute('aria-hidden', 'true');
+        checkIcon.textContent = 'check';
+        selectedFile.appendChild(checkIcon);
+        selectedFile.appendChild(document.createTextNode(' ' + file.name));
+        dropText.appendChild(selectedFile);
+      }
     }
 
     /* ── Clear selected file ── */

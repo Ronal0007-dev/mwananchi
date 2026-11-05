@@ -19,7 +19,9 @@ block content
     .card__header
       h2 Recently Added Records
       if can('citizens', 'canView')
-        a.btn.btn-outline.btn-sm(href="/citizens") View all →
+        a.btn.btn-outline.btn-sm(href="/citizens")
+          | View all
+          span.material-symbols-outlined(aria-hidden="true") arrow_forward
 
     if recent.length
       .table-wrap
@@ -44,9 +46,10 @@ block content
                   span.badge(class=c.status)= c.status.replace('_',' ')
                 td.no-print
                   if can('citizens', 'canView')
-                    a.btn.btn-outline.btn-sm#view(href=`/citizens/${c.id}` title="View") 📝
+                    a.btn.btn-outline.btn-sm#view(href=`/citizens/${c.id}` title="View" aria-label="View citizen record")
+                      span.material-symbols-outlined(aria-hidden="true") description
     else
       .empty-state
-        .ic ◌
+        .ic.material-symbols-outlined(aria-hidden="true") inbox
         h3 No records yet
         p Citizen records will appear here once added.

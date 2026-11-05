@@ -7,9 +7,13 @@ block content
         span.badge.role-staff(style="margin-left:10px;font-size:13px") #{totalRecords} records
       .gap-8
         if can('citizens', 'canPrint')
-          a.btn.btn-outline.btn-sm(href=`/citizens/print?${new URLSearchParams(query).toString()}` target="_blank") ⎙ Print List
+          a.btn.btn-outline.btn-sm(href=`/citizens/print?${new URLSearchParams(query).toString()}` target="_blank")
+            span.material-symbols-outlined(aria-hidden="true") print
+            |  Print List
         if can('citizens', 'canAdd')
-          a.btn.btn-gold.btn-sm(href="/citizens/new") + Add Record
+          a.btn.btn-gold.btn-sm(href="/citizens/new")
+            span.material-symbols-outlined(aria-hidden="true") add
+            |  Add Record
 
     form.filter-bar(action="/citizens" method="GET")
       input.filter-search(type="search" name="q" placeholder="Search by name or phone number..." value=query.q || '')
@@ -27,9 +31,13 @@ block content
         option(value="in_progress" selected=(query.status === 'in_progress')) In Progress
         option(value="resolved"    selected=(query.status === 'resolved'))    Resolved
       .filter-btns
-        button.btn.btn-primary.btn-sm(type="submit") Filter
+        button.btn.btn-primary.btn-sm(type="submit")
+          span.material-symbols-outlined(aria-hidden="true") search
+          |  Filter
         if query.q || query.wardId || query.departmentId || query.status
-          a.btn.btn-outline.btn-sm(href="/citizens") Clear
+          a.btn.btn-outline.btn-sm(href="/citizens")
+            span.material-symbols-outlined(aria-hidden="true") close
+            |  Clear
 
     if citizens.length
       .table-wrap
@@ -64,9 +72,13 @@ block content
                   span.badge(class=c.status)= c.status.replace('_',' ')
                 td
                   if c.status === 'resolved' && c.consentForm
-                    span.consent-badge ✓ Uploaded
+                    span.consent-badge
+                      span.material-symbols-outlined(aria-hidden="true") check_circle
+                      |  Uploaded
                   else if c.status === 'resolved' && isAdmin
-                    a.consent-badge-missing(href=`/citizens/${c.id}/edit`) ⚠ Upload required
+                    a.consent-badge-missing(href=`/citizens/${c.id}/edit`)
+                      span.material-symbols-outlined(aria-hidden="true") warning
+                      |  Upload required
                   else if c.status === 'resolved'
                     span.cell-muted Pending upload
                   else
@@ -77,11 +89,12 @@ block content
                     //- ── Resolved + consent uploaded ──────────────────────
                     if c.status === 'resolved' && c.consentForm
                       if can('citizens', 'canView')
-                        a.btn.btn-primary.btn-sm#view-form(href=`/citizens/${c.id}/consent/view` target="_blank" title="View Form") 📄
+                        a.btn.btn-primary.btn-sm#view-form(href=`/citizens/${c.id}/consent/view` target="_blank" title="View Form" aria-label="View consent form")
+                          span.material-symbols-outlined(aria-hidden="true") description
                       //- Admin sees full set too
                       if isAdmin
-                        a.btn.btn-outline.btn-sm#view(href=`/citizens/${c.id}` title="View") 👁️
-                        //- a.btn.btn-outline.btn-sm#edit(href=`/citizens/${c.id}/edit` title="Edit") ✏️
+                        a.btn.btn-outline.btn-sm#view(href=`/citizens/${c.id}` title="View" aria-label="View citizen record")
+                          span.material-symbols-outlined(aria-hidden="true") visibility
                         form(
                           action=`/citizens/${c.id}/delete`
                           method="POST"
@@ -91,12 +104,16 @@ block content
                           data-confirm="Yes, Delete"
                           data-icon="warning"
                         )
-                          button.btn.btn-danger.btn-sm#delete(type="submit" title="Delete") 🗑️
+                          button.btn.btn-danger.btn-sm#delete(type="submit" title="Delete" aria-label="Delete citizen record")
+                            span.material-symbols-outlined(aria-hidden="true") delete
 
                     //- ── Resolved, no consent yet — admin must upload ─────
                     else if c.status === 'resolved' && !c.consentForm && isAdmin
-                      a.btn.btn-gold.btn-sm#upload(href=`/citizens/${c.id}/edit` title="Upload Form") ⬆ Upload Form
-                      a.btn.btn-outline.btn-sm#view(href=`/citizens/${c.id}` title="View") 👁️
+                      a.btn.btn-gold.btn-sm#upload(href=`/citizens/${c.id}/edit` title="Upload Form")
+                        span.material-symbols-outlined(aria-hidden="true") upload
+                        |  Upload Form
+                      a.btn.btn-outline.btn-sm#view(href=`/citizens/${c.id}` title="View" aria-label="View citizen record")
+                        span.material-symbols-outlined(aria-hidden="true") visibility
                       form(
                         action=`/citizens/${c.id}/delete`
                         method="POST"
@@ -106,14 +123,17 @@ block content
                         data-confirm="Yes, Delete"
                         data-icon="warning"
                       )
-                        button.btn.btn-danger.btn-sm#delete(type="submit" title="Delete") 🗑️
+                        button.btn.btn-danger.btn-sm#delete(type="submit" title="Delete" aria-label="Delete citizen record")
+                          span.material-symbols-outlined(aria-hidden="true") delete
 
                     //- ── Normal (pending / in_progress) — permission-based ─
                     else
                       if can('citizens', 'canView')
-                        a.btn.btn-outline.btn-sm#view(href=`/citizens/${c.id}` title="View") 👁️
+                        a.btn.btn-outline.btn-sm#view(href=`/citizens/${c.id}` title="View" aria-label="View citizen record")
+                          span.material-symbols-outlined(aria-hidden="true") visibility
                       if can('citizens', 'canEdit')
-                        a.btn.btn-outline.btn-sm#edit(href=`/citizens/${c.id}/edit` title="Edit") ✏️
+                        a.btn.btn-outline.btn-sm#edit(href=`/citizens/${c.id}/edit` title="Edit" aria-label="Edit citizen record")
+                          span.material-symbols-outlined(aria-hidden="true") edit
                       if can('citizens', 'canDelete')
                         form(
                           action=`/citizens/${c.id}/delete`
@@ -124,20 +144,29 @@ block content
                           data-confirm="Yes, Delete"
                           data-icon="warning"
                         )
-                          button.btn.btn-danger.btn-sm#delete(type="submit" title="Delete" data-text="This record will be permanently removed. This cannot be undone.") 🗑️
+                          button.btn.btn-danger.btn-sm#delete(type="submit" title="Delete" aria-label="Delete citizen record" data-text="This record will be permanently removed. This cannot be undone.")
+                            span.material-symbols-outlined(aria-hidden="true") delete
 
       .pagination
         if page > 1
-          a(href=`?page=${page-1}&q=${query.q||''}&wardId=${query.wardId||''}&departmentId=${query.departmentId||''}&status=${query.status||''}`) ‹ Prev
+          a(href=`?page=${page-1}&q=${query.q||''}&wardId=${query.wardId||''}&departmentId=${query.departmentId||''}&status=${query.status||''}`)
+            span.material-symbols-outlined(aria-hidden="true") chevron_left
+            | Prev
         else
-          span.disabled ‹ Prev
+          span.disabled
+            span.material-symbols-outlined(aria-hidden="true") chevron_left
+            | Prev
         span.pg-info Page #{page} of #{totalPages || 1}
         if page < totalPages
-          a(href=`?page=${page+1}&q=${query.q||''}&wardId=${query.wardId||''}&departmentId=${query.departmentId||''}&status=${query.status||''}`) Next ›
+          a(href=`?page=${page+1}&q=${query.q||''}&wardId=${query.wardId||''}&departmentId=${query.departmentId||''}&status=${query.status||''}`)
+            | Next
+            span.material-symbols-outlined(aria-hidden="true") chevron_right
         else
-          span.disabled Next ›
+          span.disabled
+            | Next
+            span.material-symbols-outlined(aria-hidden="true") chevron_right
     else
       .empty-state
-        .ic ◌
+        .ic.material-symbols-outlined(aria-hidden="true") inbox
         h3 No matching records
         p Try adjusting your search or filters, or add a new citizen record.

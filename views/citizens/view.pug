@@ -6,10 +6,16 @@ block content
       h2 Citizen Record
       .gap-8.flex-wrap
         if can('citizens', 'canPrint')
-          a.btn.btn-outline.btn-sm(href=`/citizens/${citizen.id}/print` target="_blank") ⎙ Print Record
+          a.btn.btn-outline.btn-sm(href=`/citizens/${citizen.id}/print` target="_blank")
+            span.material-symbols-outlined(aria-hidden="true") print
+            |  Print Record
         if isAdmin && can('citizens', 'canEdit')
-          a.btn.btn-outline.btn-sm(href=`/citizens/${citizen.id}/edit`) Edit
-        a.btn.btn-outline.btn-sm(href="/citizens") ← Back
+          a.btn.btn-outline.btn-sm(href=`/citizens/${citizen.id}/edit`)
+            span.material-symbols-outlined(aria-hidden="true") edit
+            |  Edit
+        a.btn.btn-outline.btn-sm(href="/citizens")
+          span.material-symbols-outlined(aria-hidden="true") arrow_back
+          |  Back
 
     .card__body
 
@@ -61,19 +67,24 @@ block content
       if citizen.status === 'resolved'
         .form-section
           .form-section-title
-            | 📄 Signed Consent Form
+            span.material-symbols-outlined(aria-hidden="true") description
+            |  Signed Consent Form
 
           if citizen.consentForm
             //- ── Form is uploaded ──
             .consent-card.consent-card--uploaded
-              .consent-card__icon 📄
+              .consent-card__icon.material-symbols-outlined(aria-hidden="true") description
               .consent-card__info
                 .consent-card__name= citizen.consentFormOriginalName || citizen.consentForm
                 .consent-card__meta
                   | Uploaded #{citizen.consentUploadedAt ? new Date(citizen.consentUploadedAt).toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}) : ''}
               .consent-card__actions
-                a.btn.btn-primary.btn-sm(href=`/citizens/${citizen.id}/consent/view` target="_blank") 👁 View Form
-                a.btn.btn-outline.btn-sm(href=`/citizens/${citizen.id}/consent/view` target="_blank" onclick="setTimeout(()=>window.print&&window.print(),800);return false;") ⎙ Print Form
+                a.btn.btn-primary.btn-sm(href=`/citizens/${citizen.id}/consent/view` target="_blank")
+                  span.material-symbols-outlined(aria-hidden="true") visibility
+                  |  View Form
+                a.btn.btn-outline.btn-sm(href=`/citizens/${citizen.id}/consent/view` target="_blank" onclick="setTimeout(()=>window.print&&window.print(),800);return false;")
+                  span.material-symbols-outlined(aria-hidden="true") print
+                  |  Print Form
                 //- Remove button — admin only
                 if isAdmin
                   form(
@@ -85,19 +96,23 @@ block content
                     data-confirm="Yes, Remove"
                     data-icon="warning"
                   )
-                    button.btn.btn-danger.btn-sm(type="submit") ✕ Remove
+                    button.btn.btn-danger.btn-sm(type="submit")
+                      span.material-symbols-outlined(aria-hidden="true") close
+                      |  Remove
 
           else
             //- ── No form yet ──
             if isAdmin
               //- Upload panel (admin only)
               .consent-card.consent-card--empty
-                .consent-card__icon.muted 📋
+                .consent-card__icon.muted.material-symbols-outlined(aria-hidden="true") assignment
                 .consent-card__info
                   .consent-card__name No consent form uploaded yet
                   .consent-card__meta Upload the signed consent form received from the citizen (PDF, JPG, or PNG — max 10 MB).
                 .consent-card__actions
-                  label.btn.btn-gold.btn-sm(for="consentFileInput" style="cursor:pointer") ⬆ Upload Form
+                  label.btn.btn-gold.btn-sm(for="consentFileInput" style="cursor:pointer")
+                    span.material-symbols-outlined(aria-hidden="true") upload
+                    |  Upload Form
               form#consentUploadForm(action=`/citizens/${citizen.id}/upload-consent` method="POST" enctype="multipart/form-data")
                 input#consentFileInput(
                   type="file"
@@ -108,12 +123,14 @@ block content
                 )
               .consent-preview#consentPreview(style="display:none; margin-top:12px;")
                 .consent-preview__name#consentFileName
-                button.btn.btn-primary.btn-sm(type="button" onclick="submitConsentUpload()") ✓ Confirm Upload
+                button.btn.btn-primary.btn-sm(type="button" onclick="submitConsentUpload()")
+                  span.material-symbols-outlined(aria-hidden="true") check
+                  |  Confirm Upload
                 button.btn.btn-outline.btn-sm(type="button" onclick="cancelConsentUpload()") Cancel
 
             else
               .consent-card.consent-card--empty
-                .consent-card__icon.muted 📋
+                .consent-card__icon.muted.material-symbols-outlined(aria-hidden="true") assignment
                 .consent-card__info
                   .consent-card__name No consent form uploaded yet
                   .consent-card__meta The administrator has not yet uploaded the signed consent form.
@@ -127,7 +144,13 @@ block content
       var preview  = document.getElementById('consentPreview');
       var nameEl   = document.getElementById('consentFileName');
       if (input.files && input.files[0]) {
-        nameEl.textContent = '📎 ' + input.files[0].name + ' (' + (input.files[0].size / 1024).toFixed(1) + ' KB)';
+        nameEl.replaceChildren();
+        var fileIcon = document.createElement('span');
+        fileIcon.className = 'material-symbols-outlined';
+        fileIcon.setAttribute('aria-hidden', 'true');
+        fileIcon.textContent = 'attach_file';
+        nameEl.appendChild(fileIcon);
+        nameEl.appendChild(document.createTextNode(' ' + input.files[0].name + ' (' + (input.files[0].size / 1024).toFixed(1) + ' KB)'));
         preview.style.display = 'flex';
       }
     }

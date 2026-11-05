@@ -15,7 +15,9 @@ block content
             input(type="text" name="description" placeholder="Brief description (optional)")
         .form-actions
           if can('departments', 'canAdd')
-            button.btn.btn-gold(type="submit") + Add Department
+            button.btn.btn-gold(type="submit")
+              span.material-symbols-outlined(aria-hidden="true") add
+              |  Add Department
 
   .card
     .card__header
@@ -34,7 +36,9 @@ block content
               .gap-6
                 if can('departments', 'canDelete')
                   form(action=`/departments/${d.id}/delete` method="POST" class="swal-confirm-form" data-title="Delete Department?" data-text="This department and all its titles will be permanently removed." data-confirm="Yes, Delete" data-icon="warning")
-                    button.btn.btn-danger.btn-sm(type="submit") Delete Dept
+                    button.btn.btn-danger.btn-sm(type="submit")
+                      span.material-symbols-outlined(aria-hidden="true") delete
+                      |  Delete Dept
 
             .title-chip-list
               each t in d.Titles
@@ -42,14 +46,17 @@ block content
                   span= t.titleName
                   if can('departments', 'canDelete')
                     form(action=`/departments/titles/${t.id}/delete` method="POST" class="swal-confirm-form" data-title="Delete Title?" data-text="This title will be permanently removed from the department." data-confirm="Yes, Delete" data-icon="warning")
-                      button.rm-btn(type="submit" title="Remove title") ×
+                      button.rm-btn(type="submit" title="Remove title" aria-label="Remove title")
+                        span.material-symbols-outlined(aria-hidden="true") close
 
             if can('departments', 'canAdd')
               form.add-title-inline(action=`/departments/${d.id}/titles` method="POST")
                 input(type="text" name="titleName" placeholder="New title / sub-department..." required)
-                button.btn.btn-outline.btn-sm(type="submit") + Add Title
+                button.btn.btn-outline.btn-sm(type="submit")
+                  span.material-symbols-outlined(aria-hidden="true") add
+                  |  Add Title
       else
         .empty-state
-          .ic ▣
+          .ic.material-symbols-outlined(aria-hidden="true") apartment
           h3 No departments yet
           p Use the form above to add your first department.

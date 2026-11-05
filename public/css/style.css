@@ -280,10 +280,32 @@ h4 {
 }
 
 .navlink .ic {
-  font-size: 17px;
+  font-size: 20px;
   width: 20px;
   text-align: center;
   flex-shrink: 0;
+}
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'liga';
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+}
+
+.btn .material-symbols-outlined,
+.rm-btn .material-symbols-outlined {
+  vertical-align: middle;
 }
 
 .sidebar__label {
@@ -504,9 +526,12 @@ h4 {
 }
 
 .flash::before {
-  font-size: 15px;
+  font-family: 'Material Symbols Outlined';
+  font-size: 18px;
   flex-shrink: 0;
   margin-top: 1px;
+  font-feature-settings: 'liga';
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
 }
 
 .flash.success {
@@ -516,7 +541,7 @@ h4 {
 }
 
 .flash.success::before {
-  content: '✓';
+  content: 'check_circle';
 }
 
 .flash.error {
@@ -526,7 +551,7 @@ h4 {
 }
 
 .flash.error::before {
-  content: '✕';
+  content: 'error';
 }
 
 /* ==================== CARDS ==================== */
@@ -971,6 +996,17 @@ table.data tbody tr:last-child td {
   align-items: center;
 }
 
+.ward-actions {
+  flex-wrap: nowrap;
+  gap: 1em;
+}
+
+.ward-actions form {
+  display: flex;
+  flex: 0 0 auto;
+  margin: 0;
+}
+
 /* ==================== BADGES ==================== */
 .badge {
   display: inline-block;
@@ -1372,6 +1408,7 @@ table.data tbody tr:last-child td {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 4px;
 }
 
 .back-link:hover {

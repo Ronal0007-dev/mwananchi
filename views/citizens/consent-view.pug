@@ -3,11 +3,19 @@ extends ../layout
 block content
   .card
     .card__header
-      h2 📄 Consent Form — #{citizen.fullName}
+      h2
+        span.material-symbols-outlined(aria-hidden="true") description
+        |  Consent Form — #{citizen.fullName}
       .gap-8
-        a.btn.btn-gold.btn-sm(href="#" onclick="window.print(); return false;") ⎙ Print
-        a.btn.btn-outline.btn-sm(href=`/citizens/${citizen.id}/consent/file` download=citizen.consentFormOriginalName || 'consent-form') ⬇ Download
-        a.btn.btn-outline.btn-sm(href=`/citizens/${citizen.id}`) ← Back to Record
+        a.btn.btn-gold.btn-sm(href="#" onclick="window.print(); return false;")
+          span.material-symbols-outlined(aria-hidden="true") print
+          |  Print
+        a.btn.btn-outline.btn-sm(href=`/citizens/${citizen.id}/consent/file` download=citizen.consentFormOriginalName || 'consent-form')
+          span.material-symbols-outlined(aria-hidden="true") download
+          |  Download
+        a.btn.btn-outline.btn-sm(href=`/citizens/${citizen.id}`)
+          span.material-symbols-outlined(aria-hidden="true") arrow_back
+          |  Back to Record
 
     //- Citizen quick-info strip
     .consent-info-strip

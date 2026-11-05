@@ -4,7 +4,9 @@ block content
   .card
     .card__header
       h2= user.id ? 'Edit User' : 'Add New User'
-      a.btn.btn-outline.btn-sm(href="/users") ← Back
+      a.btn.btn-outline.btn-sm(href="/users")
+        span.material-symbols-outlined(aria-hidden="true") arrow_back
+        |  Back
 
     .card__body
       form(action=formAction method="POST")
@@ -72,7 +74,9 @@ block content
                           input(type="checkbox" name=`${mod}_${act}` checked=(permissions[mod] && permissions[mod][act]))
 
         .form-actions
-          button.btn.btn-primary(type="submit")= user.id ? '💾 Save Changes' : '+ Create User'
+          button.btn.btn-primary(type="submit")
+            span.material-symbols-outlined(aria-hidden="true")= user.id ? 'save' : 'person_add'
+            |  #{user.id ? 'Save Changes' : 'Create User'}
           a.btn.btn-outline(href="/users") Cancel
 
   script.

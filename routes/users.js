@@ -5,7 +5,7 @@ const { isAuthenticated, isAdmin } = require('../middleware/auth');
 
 router.use(isAuthenticated, isAdmin);
 
-const MODULES = ['citizens', 'departments', 'users'];
+const MODULES = ['citizens', 'departments', 'wards', 'users'];
 const ACTIONS  = ['canAdd', 'canEdit', 'canDelete', 'canView', 'canPrint'];
 
 /* ---- LIST ---- */

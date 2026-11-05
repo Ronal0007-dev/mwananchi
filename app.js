@@ -54,6 +54,7 @@ app.use('/auth', require('./routes/auth'));
 app.use('/dashboard', require('./routes/dashboard'));
 app.use('/citizens', require('./routes/citizens'));
 app.use('/departments', require('./routes/departments'));
+app.use('/wards', require('./routes/wards'));
 app.use('/users', require('./routes/users'));
 
 app.get('/', (req, res) => res.redirect('/dashboard'));
