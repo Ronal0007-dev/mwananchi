@@ -60,7 +60,7 @@ block content
             label Date Recorded
             p.field-val= new Date(citizen.createdAt).toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'})
         .field.mt-8
-          label Complaint / Suggestion
+          label Complaint / Suggestion / Needs
           .complaint-text= citizen.complaint || 'No complaint or suggestion recorded.'
 
       //- ══════════════ CONSENT FORM SECTION ══════════════
