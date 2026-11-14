@@ -30,6 +30,9 @@ nav.sidebar#sidebar(role="navigation" aria-label="Main navigation")
       a.navlink(href="/users" class=(currentPath && currentPath.startsWith('/users') ? 'active' : ''))
         span.ic.material-symbols-outlined(aria-hidden="true") manage_accounts
         span.sidebar__label Manage Users
+      a.navlink(href="/backups" class=(currentPath && currentPath.startsWith('/backups') ? 'active' : ''))
+        span.ic.material-symbols-outlined(aria-hidden="true") backup
+        span.sidebar__label Local Backups
       if currentUser && currentUser.isSuperAdmin
         a.navlink(href="/auth/setup-security" class=(currentPath && currentPath.startsWith("/auth/setup-security") ? "active" : ""))
           span.ic.material-symbols-outlined(aria-hidden="true") security

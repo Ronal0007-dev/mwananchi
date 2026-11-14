@@ -1,0 +1,44 @@
+extends ../layout
+
+block content
+  .card
+    .card__header
+      h2 Create a Local Backup
+    .card__body
+      p(style="font-size:13.5px; color:var(--ink-500); line-height:1.6; margin:0 0 16px")
+        | The backup includes the MySQL database and uploaded consent files. It is saved on this server and is only available to administrators.
+      form(action="/backups/create" method="POST")
+        button.btn.btn-primary(type="submit")
+          span.material-symbols-outlined(aria-hidden="true") backup
+          |  Create Backup
+
+  .card
+    .card__header
+      h2 Saved Backups
+      span.badge.role-staff(style="font-size:13px") #{backups.length} total
+
+    if backups.length
+      .table-wrap
+        table.data
+          thead
+            tr
+              th Backup
+              th Created
+              th Size
+              th Actions
+          tbody
+            each backup in backups
+              tr
+                td
+                  strong= backup.name
+                td= backup.createdAt.toLocaleString()
+                td= (backup.size / (1024 * 1024)).toFixed(2) + ' MB'
+                td
+                  a.btn.btn-outline.btn-sm(href=`/backups/${backup.name}/download` aria-label=`Download ${backup.name}`)
+                    span.material-symbols-outlined(aria-hidden="true") download
+                    |  Download
+    else
+      .empty-state
+        .ic.material-symbols-outlined(aria-hidden="true") backup
+        h3 No backups yet
+        p Create a backup to save the database and uploaded consent files on this server.
