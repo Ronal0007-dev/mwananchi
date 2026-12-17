@@ -12,6 +12,10 @@ nav.sidebar#sidebar(role="navigation" aria-label="Main navigation")
       span.sidebar__label Dashboard
 
     .nav-group-label Records
+    if currentUser && currentUser.role === 'staff'
+      a.navlink(href="/handover" class=(currentPath && currentPath.startsWith('/handover') ? 'active' : ''))
+        span.ic.material-symbols-outlined(aria-hidden="true") assignment_ind
+        span.sidebar__label Director Handover
     if can('citizens', 'canView')
       a.navlink(href="/citizens" class=(currentPath && currentPath.startsWith('/citizens') ? 'active' : ''))
         span.ic.material-symbols-outlined(aria-hidden="true") groups
@@ -30,6 +34,15 @@ nav.sidebar#sidebar(role="navigation" aria-label="Main navigation")
       a.navlink(href="/users" class=(currentPath && currentPath.startsWith('/users') ? 'active' : ''))
         span.ic.material-symbols-outlined(aria-hidden="true") manage_accounts
         span.sidebar__label Manage Users
+      a.navlink(href="/handover" class=(currentPath && currentPath.startsWith('/handover') ? 'active' : ''))
+        span.ic.material-symbols-outlined(aria-hidden="true") assignment_ind
+        span.sidebar__label Director Assignments
+      a.navlink(href="/recycle-bin" class=(currentPath && currentPath.startsWith('/recycle-bin') ? 'active' : ''))
+        span.ic.material-symbols-outlined(aria-hidden="true") restore_from_trash
+        span.sidebar__label Recycle Bin
+      a.navlink(href="/activities" class=(currentPath && currentPath.startsWith('/activities') ? 'active' : ''))
+        span.ic.material-symbols-outlined(aria-hidden="true") history
+        span.sidebar__label User Activity
       a.navlink(href="/backups" class=(currentPath && currentPath.startsWith('/backups') ? 'active' : ''))
         span.ic.material-symbols-outlined(aria-hidden="true") backup
         span.sidebar__label Local Backups
@@ -44,7 +57,7 @@ nav.sidebar#sidebar(role="navigation" aria-label="Main navigation")
         .avatar(aria-hidden="true")= currentUser.fullName.split(' ').map(function(n){ return n[0]; }).slice(0,2).join('').toUpperCase()
         .sidebar__user-info
           .uname= currentUser.fullName
-          .urole= currentUser.role
+          .urole= currentUser.role === 'staff' ? 'Director' : 'Administrator'
     form(action="/auth/logout" method="POST")
       button.btn-logout(type="submit")
         span.material-symbols-outlined(aria-hidden="true") logout

@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { Ward } = require('../models');
+const { sequelize, Ward, Citizen } = require('../models');
 const { isAuthenticated, can } = require('../middleware/auth');
 
 router.use(isAuthenticated);
@@ -50,16 +50,25 @@ router.post('/:id/edit', can('wards', 'canEdit'), async (req, res) => {
 
 router.post('/:id/delete', can('wards', 'canDelete'), async (req, res) => {
   try {
-    const ward = await Ward.findByPk(req.params.id);
-    if (!ward) {
-      req.flash('error', 'Ward not found.');
-      return res.redirect('/wards');
-    }
+    const result = await sequelize.transaction(async transaction => {
+      const ward = await Ward.findByPk(req.params.id, { transaction, lock: transaction.LOCK.UPDATE });
+      if (!ward) return 'notFound';
+      const linkedRecords = await Citizen.count({ where: { wardId: ward.id }, transaction });
+      if (linkedRecords) return 'linked';
+      await ward.destroy({ transaction });
+      return 'deleted';
+    });
 
-    await ward.destroy();
-    req.flash('success', 'Ward deleted.');
+    if (result === 'notFound') {
+      req.flash('error', 'Ward not found.');
+    } else if (result === 'linked') {
+      req.flash('error', 'Cannot delete this ward while it has linked citizen records. Reassign them first.');
+    } else {
+      req.flash('success', 'Ward moved to the recycle bin.');
+    }
   } catch (err) {
-    req.flash('error', 'Could not delete ward. It may have linked citizen records.');
+    console.error('Could not delete ward:', err);
+    req.flash('error', 'Could not delete ward.');
   }
   res.redirect('/wards');
 });

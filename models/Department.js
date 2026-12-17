@@ -17,7 +17,8 @@ const Department = sequelize.define('Department', {
     allowNull: true
   }
 }, {
-  tableName: 'departments'
+  tableName: 'departments',
+  paranoid: true
 });
 
 module.exports = Department;

@@ -1,5 +1,7 @@
 extends ../layout
 
+include ../partials/status-form
+
 block content
   .card
     .card__header
@@ -69,7 +71,7 @@ block content
                   else
                     span.cell-muted —
                 td
-                  span.badge(class=c.status)= c.status.replace('_',' ')
+                  +statusForm(c, 'list')
                 td
                   if c.status === 'resolved' && c.consentForm
                     span.consent-badge
@@ -89,63 +91,41 @@ block content
                     //- ── Resolved + consent uploaded ──────────────────────
                     if c.status === 'resolved' && c.consentForm
                       if can('citizens', 'canView')
-                        a.btn.btn-primary.btn-sm#view-form(href=`/citizens/${c.id}/consent/view` target="_blank" title="View Form" aria-label="View consent form")
+                        a.btn.btn-sm.table-action.table-action--view(href=`/citizens/${c.id}/consent/view` target="_blank" title="View Form" aria-label="View consent form")
                           span.material-symbols-outlined(aria-hidden="true") description
                       //- Admin sees full set too
                       if isAdmin
-                        a.btn.btn-outline.btn-sm#view(href=`/citizens/${c.id}` title="View" aria-label="View citizen record")
+                        a.btn.btn-sm.table-action.table-action--view(href=`/citizens/${c.id}` title="View" aria-label="View citizen record")
                           span.material-symbols-outlined(aria-hidden="true") visibility
-                        form(
-                          action=`/citizens/${c.id}/delete`
-                          method="POST"
-                          class="swal-confirm-form"
-                          data-title="Delete Citizen Record?"
-                          data-text=`"${c.fullName}" and their consent form will be permanently removed.`
-                          data-confirm="Yes, Delete"
-                          data-icon="warning"
-                        )
-                          button.btn.btn-danger.btn-sm#delete(type="submit" title="Delete" aria-label="Delete citizen record")
-                            span.material-symbols-outlined(aria-hidden="true") delete
 
                     //- ── Resolved, no consent yet — admin must upload ─────
                     else if c.status === 'resolved' && !c.consentForm && isAdmin
-                      a.btn.btn-gold.btn-sm#upload(href=`/citizens/${c.id}/edit` title="Upload Form")
+                      a.btn.btn-sm.table-action.table-action--warning(href=`/citizens/${c.id}/edit` title="Upload Form")
                         span.material-symbols-outlined(aria-hidden="true") upload
                         |  Upload Form
-                      a.btn.btn-outline.btn-sm#view(href=`/citizens/${c.id}` title="View" aria-label="View citizen record")
+                      a.btn.btn-sm.table-action.table-action--view(href=`/citizens/${c.id}` title="View" aria-label="View citizen record")
                         span.material-symbols-outlined(aria-hidden="true") visibility
+
+                    //- ── Normal (pending / in_progress) — permission-based ─
+                    else
+                      if can('citizens', 'canView')
+                        a.btn.btn-sm.table-action.table-action--view(href=`/citizens/${c.id}` title="View" aria-label="View citizen record")
+                          span.material-symbols-outlined(aria-hidden="true") visibility
+                      if can('citizens', 'canEdit')
+                        a.btn.btn-sm.table-action.table-action--edit(href=`/citizens/${c.id}/edit` title="Edit" aria-label="Edit citizen record")
+                          span.material-symbols-outlined(aria-hidden="true") edit
+                    if can('citizens', 'canDelete')
                       form(
                         action=`/citizens/${c.id}/delete`
                         method="POST"
                         class="swal-confirm-form"
                         data-title="Delete Citizen Record?"
-                        data-text="This record will be permanently removed."
+                        data-text="This record will be moved to the recycle bin. An administrator can restore it."
                         data-confirm="Yes, Delete"
                         data-icon="warning"
                       )
-                        button.btn.btn-danger.btn-sm#delete(type="submit" title="Delete" aria-label="Delete citizen record")
+                        button.btn.btn-sm.table-action.table-action--delete(type="submit" title="Delete" aria-label="Delete citizen record")
                           span.material-symbols-outlined(aria-hidden="true") delete
-
-                    //- ── Normal (pending / in_progress) — permission-based ─
-                    else
-                      if can('citizens', 'canView')
-                        a.btn.btn-outline.btn-sm#view(href=`/citizens/${c.id}` title="View" aria-label="View citizen record")
-                          span.material-symbols-outlined(aria-hidden="true") visibility
-                      if can('citizens', 'canEdit')
-                        a.btn.btn-outline.btn-sm#edit(href=`/citizens/${c.id}/edit` title="Edit" aria-label="Edit citizen record")
-                          span.material-symbols-outlined(aria-hidden="true") edit
-                      if can('citizens', 'canDelete')
-                        form(
-                          action=`/citizens/${c.id}/delete`
-                          method="POST"
-                          class="swal-confirm-form"
-                          data-title="Delete Citizen Record?"
-                          data-text="This record will be permanently removed. This cannot be undone."
-                          data-confirm="Yes, Delete"
-                          data-icon="warning"
-                        )
-                          button.btn.btn-danger.btn-sm#delete(type="submit" title="Delete" aria-label="Delete citizen record" data-text="This record will be permanently removed. This cannot be undone.")
-                            span.material-symbols-outlined(aria-hidden="true") delete
 
       .pagination
         if page > 1

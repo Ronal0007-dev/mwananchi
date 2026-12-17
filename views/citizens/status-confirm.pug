@@ -1,0 +1,25 @@
+extends ../layout
+
+block content
+  .card
+    .card__header
+      h2 Confirm Status Change
+    .card__body
+      p Changing #{citizen.fullName}'s status from Resolved to #{status.replace('_', ' ')} requires a reason.
+      if citizen.consentForm
+        p This will permanently remove the uploaded consent form. A new form will be needed if the record is resolved again.
+      if reasonError
+        p.flash.error= reasonError
+      .form-actions
+        form(action=`/citizens/${citizen.id}/status` method="POST")
+          input(type="hidden" name="status" value=status)
+          input(type="hidden" name="returnTo" value=returnTo)
+          input(type="hidden" name="confirmReopen" value="yes")
+          input(type="hidden" name="confirmConsentForm" value=citizen.consentForm)
+          .field
+            label(for="statusReason") Reason for reopening *
+            textarea#statusReason(name="statusReason" required maxlength="2000")= statusReason
+          button.btn.btn-danger(type="submit")
+            span.material-symbols-outlined(aria-hidden="true") warning
+            |  Confirm Status Change
+        a.btn.btn-outline(href=(returnTo === 'detail' ? `/citizens/${citizen.id}` : '/citizens')) Cancel

@@ -1,0 +1,17 @@
+mixin statusForm(citizen, returnTo)
+  .status-control(class=returnTo === 'detail' ? 'status-control--detail' : 'status-control--list')
+    span.badge(class=citizen.status)= citizen.status.replace('_', ' ')
+    if can('citizens', 'canEdit')
+      form.status-form(action=`/citizens/${citizen.id}/status` method="POST" data-original-status=citizen.status data-has-consent=(citizen.consentForm ? 'true' : 'false'))
+        input(type="hidden" name="returnTo" value=returnTo)
+        input(type="hidden" name="confirmReopen" value="")
+        input(type="hidden" name="confirmConsentForm" value=citizen.consentForm || '')
+        input(type="hidden" name="statusReason" value="")
+        select(name="status" aria-label=`Status for ${citizen.fullName}`)
+          option(value="pending" selected=(citizen.status === 'pending')) Pending
+          option(value="in_progress" selected=(citizen.status === 'in_progress')) In Progress
+          option(value="resolved" selected=(citizen.status === 'resolved')) Resolved
+        button.btn.btn-sm.table-action.table-action--edit(type="submit" title="Update status" aria-label=`Update status for ${citizen.fullName}`)
+          span.material-symbols-outlined(aria-hidden="true") save
+          if returnTo === 'detail'
+            span.status-form__label Update

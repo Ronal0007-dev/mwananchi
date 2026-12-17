@@ -17,6 +17,7 @@ const Title = sequelize.define('Title', {
   }
 }, {
   tableName: 'titles',
+  paranoid: true,
   indexes: [
     { fields: ['departmentId'] },
     { unique: true, fields: ['departmentId', 'titleName'] }

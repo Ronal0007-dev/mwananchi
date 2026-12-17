@@ -1,5 +1,7 @@
 extends ../layout
 
+include ../partials/status-form
+
 block content
   .card
     .card__header
@@ -37,7 +39,7 @@ block content
             p.field-val= citizen.Ward ? citizen.Ward.wardName : '—'
           .field
             label Street
-            p.field-val= citizen.streetName
+            p.field-val= citizen.streetName || '—'
 
       .form-section
         .form-section-title Department
@@ -54,8 +56,7 @@ block content
         .form-grid
           .field
             label Status
-            div
-              span.badge(class=citizen.status)= citizen.status.replace('_',' ')
+            +statusForm(citizen, 'detail')
           .field
             label Date Recorded
             p.field-val= new Date(citizen.createdAt).toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'})
@@ -138,6 +139,18 @@ block content
       .field.mt-8
         label Recorded By
         p.cell-muted= (citizen.createdBy ? citizen.createdBy.fullName : 'Unknown') + ' · ' + new Date(citizen.createdAt).toLocaleString()
+
+      .form-section
+        .form-section-title Status History
+        if statusHistory && statusHistory.length
+          each event in statusHistory
+            p.cell-muted
+              | #{new Date(event.createdAt).toLocaleString()} — #{event.actorName}: #{event.fromStatus.replace('_', ' ')} → #{event.toStatus.replace('_', ' ')}
+              if event.reason
+                br
+                | Reason: #{event.reason}
+        else
+          p.cell-muted No status changes recorded.
 
   script.
     function handleConsentFileSelect(input) {

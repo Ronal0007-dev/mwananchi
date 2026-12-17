@@ -1,0 +1,54 @@
+extends ../layout
+
+block content
+  .card
+    .card__header
+      h2 Assign a Substitute Director
+    .card__body
+      p Assignments remain active until an administrator ends them. Substitutes retain their own permissions.
+      if directors.length >= 2 && directors.some(d => d.isActive)
+        form(action="/handover" method="POST")
+          .form-grid
+            .field
+              label(for="absentDirectorId") Absent director
+              select#absentDirectorId(name="absentDirectorId" required)
+                option(value="") Select a director
+                each director in directors
+                  option(value=director.id)= director.fullName + (director.isActive ? '' : ' (Inactive)')
+            .field
+              label(for="substituteDirectorId") Substitute director
+              select#substituteDirectorId(name="substituteDirectorId" required)
+                option(value="") Select a substitute
+                each director in directors.filter(d => d.isActive)
+                  option(value=director.id)= director.fullName
+          button.btn.btn-primary(type="submit")
+            span.material-symbols-outlined(aria-hidden="true") person_add
+            |  Assign Director
+      else
+        p At least two director accounts, including an active substitute, are needed.
+
+  .card
+    .card__header
+      h2 Active Assignments
+    if assignments.length
+      .table-wrap
+        table.data
+          thead
+            tr
+              th Absent Director
+              th Substitute
+              th Assigned
+              th Action
+          tbody
+            each assignment in assignments
+              tr
+                td= assignment.absentDirector ? assignment.absentDirector.fullName : 'Removed user'
+                td= assignment.substituteDirector ? assignment.substituteDirector.fullName : 'Removed user'
+                td= new Date(assignment.createdAt).toLocaleString()
+                td
+                  form.swal-confirm-form(action=`/handover/${assignment.id}/end` method="POST" data-title="End assignment?" data-text="The substitute will no longer see this handover." data-confirm="End assignment" data-icon="warning")
+                    button.btn.btn-sm.table-action.table-action--warning(type="submit" title="End assignment" aria-label="End assignment")
+                      span.material-symbols-outlined(aria-hidden="true") person_remove
+    else
+      .empty-state
+        h3 No active assignments

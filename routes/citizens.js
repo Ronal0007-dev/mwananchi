@@ -4,7 +4,7 @@ const path     = require('path');
 const fs       = require('fs');
 const multer   = require('multer');
 const { Op }   = require('sequelize');
-const { Citizen, Ward, Department, Title, User } = require('../models');
+const { sequelize, Citizen, Ward, Department, Title, User, Activity } = require('../models');
 const { isAuthenticated, can, isAdmin } = require('../middleware/auth');
 
 router.use(isAuthenticated);
@@ -54,6 +54,7 @@ function optionalUpload(fieldName) {
    HELPERS
    ============================================================ */
 const PAGE_SIZE = 20;
+const VALID_STATUSES = Citizen.rawAttributes.status.values;
 
 function buildWhere(query) {
   const where = {};
@@ -72,6 +73,48 @@ function buildWhere(query) {
 
 function isAdminUser(req) {
   return req.session && req.session.user && req.session.user.role === 'admin';
+}
+
+class InvalidReferenceError extends Error {}
+class InvalidStatusReasonError extends Error {}
+
+function reopeningReason(oldStatus, newStatus, value) {
+  if (oldStatus !== 'resolved' || newStatus === 'resolved') return null;
+  const reason = typeof value === 'string' ? value.trim() : '';
+  if (!reason || reason.length > 2000) throw new InvalidStatusReasonError('A reason of up to 2000 characters is required when reopening a resolved record.');
+  return reason;
+}
+
+async function recordStatusChange(req, citizen, newStatus, reason, transaction) {
+  if (citizen.status === newStatus) return;
+  await Activity.create({
+    actorId: req.session.user.id, actorName: req.session.user.fullName,
+    action: 'status_change', entity: 'citizen', entityId: citizen.id,
+    fromStatus: citizen.status, toStatus: newStatus, reason
+  }, { transaction });
+}
+
+function applyStatusTransition(citizen, newStatus, updateData) {
+  if (newStatus !== 'resolved' && citizen.status === 'resolved' && citizen.consentForm) {
+    updateData.consentForm = null;
+    updateData.consentFormOriginalName = null;
+    updateData.consentUploadedAt = null;
+    return path.join(UPLOAD_DIR, citizen.consentForm);
+  }
+  return null;
+}
+
+async function validateActiveReferences(data, transaction) {
+  const options = { transaction, lock: transaction.LOCK.UPDATE };
+  if (!data.wardId || !await Ward.findByPk(data.wardId, options)) {
+    throw new InvalidReferenceError('The selected ward is no longer available.');
+  }
+  if (data.departmentId && !await Department.findByPk(data.departmentId, options)) {
+    throw new InvalidReferenceError('The selected department is no longer available.');
+  }
+  if (data.titleId && !await Title.findByPk(data.titleId, options)) {
+    throw new InvalidReferenceError('The selected sub-department is no longer available.');
+  }
 }
 
 /* ============================================================
@@ -132,16 +175,19 @@ router.get('/new', can('citizens', 'canAdd'), async (req, res) => {
 router.post('/', can('citizens', 'canAdd'), async (req, res) => {
   try {
     const { fullName, phoneNumber, wardId, streetName, complaint, departmentId, titleId } = req.body;
-    await Citizen.create({
-      fullName, phoneNumber, wardId, streetName, complaint,
-      departmentId: departmentId || null,
-      titleId:      titleId      || null,
-      createdById:  req.session.user.id
+    await sequelize.transaction(async transaction => {
+      await validateActiveReferences({ wardId, departmentId, titleId }, transaction);
+      await Citizen.create({
+        fullName, phoneNumber, wardId, streetName: streetName || null, complaint,
+        departmentId: departmentId || null,
+        titleId:      titleId      || null,
+        createdById:  req.session.user.id
+      }, { transaction });
     });
     req.flash('success', 'Citizen record added successfully.');
     res.redirect('/citizens');
   } catch (err) {
-    req.flash('error', err.errors ? err.errors[0].message : 'Could not add record.');
+    req.flash('error', err.errors ? err.errors[0].message : (err instanceof InvalidReferenceError ? err.message : 'Could not add record.'));
     res.redirect('/citizens/new');
   }
 });
@@ -165,59 +211,143 @@ router.get('/:id/edit', can('citizens', 'canEdit'), async (req, res) => {
    ============================================================ */
 router.post('/:id/edit', can('citizens', 'canEdit'), optionalUpload('consentForm'), async (req, res) => {
   try {
-    const citizen = await Citizen.findByPk(req.params.id);
-    if (!citizen) { req.flash('error', 'Record not found.'); return res.redirect('/citizens'); }
-
-    const { fullName, phoneNumber, wardId, streetName, complaint, departmentId, titleId, status } = req.body;
+    const { fullName, phoneNumber, wardId, streetName, complaint, departmentId, titleId, status, statusReason } = req.body;
     const newStatus = status || 'pending';
 
-    const updateData = {
-      fullName, phoneNumber, wardId, streetName, complaint,
-      departmentId: departmentId || null,
-      titleId:      titleId      || null,
-      status:       newStatus
-    };
+    const updated = await sequelize.transaction(async transaction => {
+      const citizen = await Citizen.findByPk(req.params.id, { transaction, lock: transaction.LOCK.UPDATE });
+      if (!citizen) return null;
+      await validateActiveReferences({ wardId, departmentId, titleId }, transaction);
+      if (!VALID_STATUSES.includes(newStatus)) throw new InvalidStatusReasonError('Invalid complaint status.');
+      const reason = reopeningReason(citizen.status, newStatus, statusReason);
 
-    // Handle consent form upload (only allowed when marking as resolved, admin only)
-    if (req.file) {
-      if (newStatus !== 'resolved') {
-        // Status isn't resolved — discard the file and warn
-        fs.unlinkSync(req.file.path);
-        req.flash('error', 'Consent forms can only be uploaded when status is set to Resolved. Record saved without the file.');
-      } else if (!isAdminUser(req)) {
-        fs.unlinkSync(req.file.path);
-        req.flash('error', 'Only administrators can upload consent forms.');
-      } else {
-        // Delete the old file if we're replacing it
-        if (citizen.consentForm) {
-          const oldPath = path.join(UPLOAD_DIR, citizen.consentForm);
-          if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+      const updateData = {
+        fullName, phoneNumber, wardId, streetName: streetName || null, complaint,
+        departmentId: departmentId || null,
+        titleId:      titleId      || null,
+        status:       newStatus
+      };
+      let oldFile = null;
+      let uploaded = false;
+
+      if (req.file) {
+        if (newStatus !== 'resolved') {
+          fs.unlinkSync(req.file.path);
+          req.flash('error', 'Consent forms can only be uploaded when status is set to Resolved. Record saved without the file.');
+        } else if (!isAdminUser(req)) {
+          fs.unlinkSync(req.file.path);
+          req.flash('error', 'Only administrators can upload consent forms.');
+        } else {
+          if (citizen.consentForm) oldFile = path.join(UPLOAD_DIR, citizen.consentForm);
+          updateData.consentForm             = req.file.filename;
+          updateData.consentFormOriginalName = req.file.originalname;
+          updateData.consentUploadedAt       = new Date();
+          uploaded = true;
         }
-        updateData.consentForm             = req.file.filename;
-        updateData.consentFormOriginalName = req.file.originalname;
-        updateData.consentUploadedAt       = new Date();
+      }
+
+      oldFile = applyStatusTransition(citizen, newStatus, updateData) || oldFile;
+
+      await recordStatusChange(req, citizen, newStatus, reason, transaction);
+      await citizen.update(updateData, { transaction });
+      return { oldFile, uploaded };
+    });
+
+    if (!updated) {
+      if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+      req.flash('error', 'Record not found.');
+      return res.redirect('/citizens');
+    }
+
+    if (updated.oldFile && fs.existsSync(updated.oldFile)) {
+      try {
+        fs.unlinkSync(updated.oldFile);
+      } catch (err) {
+        console.error('Could not remove previous consent file:', err);
+        req.flash('error', 'Record saved, but the previous consent file could not be removed from storage.');
       }
     }
 
-    // If status changed away from resolved, remove the consent form
-    if (newStatus !== 'resolved' && citizen.status === 'resolved' && citizen.consentForm) {
-      const oldPath = path.join(UPLOAD_DIR, citizen.consentForm);
-      if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
-      updateData.consentForm             = null;
-      updateData.consentFormOriginalName = null;
-      updateData.consentUploadedAt       = null;
-    }
-
-    await citizen.update(updateData);
-
     if (!req.flash('error').length) {
-      req.flash('success', req.file ? `Record updated and consent form "${req.file.originalname}" uploaded.` : 'Citizen record updated successfully.');
+      req.flash('success', updated.uploaded ? `Record updated and consent form "${req.file.originalname}" uploaded.` : 'Citizen record updated successfully.');
     }
     res.redirect('/citizens');
   } catch (err) {
     console.error(err);
-    req.flash('error', 'Could not update record.');
+    if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+    req.flash('error', err instanceof InvalidReferenceError || err instanceof InvalidStatusReasonError ? err.message : 'Could not update record.');
     res.redirect(`/citizens/${req.params.id}/edit`);
+  }
+});
+
+/* ============================================================
+   STATUS UPDATE
+   ============================================================ */
+router.post('/:id/status', can('citizens', 'canEdit'), async (req, res) => {
+  const { status, confirmConsentForm, confirmReopen, statusReason } = req.body;
+  const returnTo = req.body.returnTo === 'detail' ? 'detail' : 'list';
+  const destination = returnTo === 'detail' ? `/citizens/${req.params.id}` : '/citizens';
+
+  if (!VALID_STATUSES.includes(status)) {
+    req.flash('error', 'Invalid complaint status.');
+    return res.redirect(destination);
+  }
+
+  try {
+    const result = await sequelize.transaction(async transaction => {
+      const citizen = await Citizen.findByPk(req.params.id, { transaction, lock: transaction.LOCK.UPDATE });
+      if (!citizen) return { type: 'notFound' };
+      if (citizen.status === status) return { type: 'unchanged' };
+
+      if (citizen.status === 'resolved' && status !== 'resolved' &&
+          (confirmReopen !== 'yes' || (citizen.consentForm && confirmConsentForm !== citizen.consentForm))) {
+        return { type: 'confirm', citizen, error: null };
+      }
+
+      let reason;
+      try {
+        reason = reopeningReason(citizen.status, status, statusReason);
+      } catch (err) {
+        if (!(err instanceof InvalidStatusReasonError)) throw err;
+        return { type: 'confirm', citizen, error: err.message };
+      }
+      const updateData = { status };
+      const oldFile = applyStatusTransition(citizen, status, updateData);
+      await recordStatusChange(req, citizen, status, reason, transaction);
+      await citizen.update(updateData, { transaction });
+      return { type: 'updated', oldFile };
+    });
+
+    if (result.type === 'notFound') {
+      req.flash('error', 'Record not found.');
+      return res.redirect('/citizens');
+    }
+    if (result.type === 'confirm') {
+      return res.render('citizens/status-confirm', {
+        title: 'Confirm Status Change', citizen: result.citizen, status, returnTo,
+        reasonError: result.error, statusReason: typeof statusReason === 'string' ? statusReason : ''
+      });
+    }
+    if (result.type === 'unchanged') {
+      req.flash('success', 'Status is already up to date.');
+      return res.redirect(destination);
+    }
+
+    if (result.oldFile && fs.existsSync(result.oldFile)) {
+      try {
+        fs.unlinkSync(result.oldFile);
+      } catch (err) {
+        console.error('Could not remove previous consent file:', err);
+        req.flash('error', 'Status updated, but the previous consent file could not be removed from storage.');
+        return res.redirect(destination);
+      }
+    }
+    req.flash('success', 'Complaint status updated.');
+    return res.redirect(destination);
+  } catch (err) {
+    console.error('Could not update complaint status:', err);
+    req.flash('error', 'Could not update complaint status.');
+    return res.redirect(destination);
   }
 });
 
@@ -227,15 +357,14 @@ router.post('/:id/edit', can('citizens', 'canEdit'), optionalUpload('consentForm
 router.post('/:id/delete', can('citizens', 'canDelete'), async (req, res) => {
   try {
     const citizen = await Citizen.findByPk(req.params.id);
-    if (citizen) {
-      if (citizen.consentForm) {
-        const fp = path.join(UPLOAD_DIR, citizen.consentForm);
-        if (fs.existsSync(fp)) fs.unlinkSync(fp);
-      }
-      await citizen.destroy();
-      req.flash('success', 'Citizen record deleted.');
+    if (!citizen) {
+      req.flash('error', 'Record not found.');
+      return res.redirect('/citizens');
     }
+    await citizen.destroy();
+    req.flash('success', 'Citizen record moved to the recycle bin.');
   } catch (err) {
+    console.error('Could not delete citizen record:', err);
     req.flash('error', 'Could not delete record.');
   }
   res.redirect('/citizens');
@@ -342,12 +471,20 @@ router.get('/:id/print', can('citizens', 'canPrint'), async (req, res) => {
 /* ============================================================
    VIEW SINGLE
    ============================================================ */
-router.get('/:id', can('citizens', 'canView'), async (req, res) => {
-  const citizen = await Citizen.findByPk(req.params.id, {
-    include: [{ model: Ward }, { model: Department }, { model: Title }, { model: User, as: 'createdBy' }]
-  });
-  if (!citizen) { req.flash('error', 'Record not found.'); return res.redirect('/citizens'); }
-  res.render('citizens/view', { title: 'Citizen Record', citizen, isAdmin: isAdminUser(req) });
+router.get('/:id', can('citizens', 'canView'), async (req, res, next) => {
+  try {
+    const citizen = await Citizen.findByPk(req.params.id, {
+      include: [{ model: Ward }, { model: Department }, { model: Title }, { model: User, as: 'createdBy' }]
+    });
+    if (!citizen) { req.flash('error', 'Record not found.'); return res.redirect('/citizens'); }
+    const statusHistory = await Activity.findAll({
+      where: { entity: 'citizen', entityId: citizen.id, action: 'status_change' },
+      order: [['createdAt', 'DESC'], ['id', 'DESC']]
+    });
+    res.render('citizens/view', { title: 'Citizen Record', citizen, isAdmin: isAdminUser(req), statusHistory });
+  } catch (err) {
+    next(err);
+  }
 });
 
 module.exports = router;

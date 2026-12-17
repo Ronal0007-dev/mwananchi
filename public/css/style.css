@@ -991,9 +991,81 @@ table.data tbody tr:last-child td {
 
 .row-actions {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
   align-items: center;
+}
+
+.row-actions form {
+  display: inline-flex;
+  margin: 0;
+}
+
+.table-action {
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0 9px;
+  gap: 6px;
+  border-radius: 9px;
+  box-shadow: 0 1px 2px rgba(27, 36, 33, .05);
+  transition: background .15s, border-color .15s, color .15s, box-shadow .15s;
+}
+
+.table-action .material-symbols-outlined {
+  font-size: 20px;
+}
+
+.table-action:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.table-action--view {
+  color: #1d5681;
+  background: #eaf3fa;
+  border-color: #c9dfee;
+}
+
+.table-action--view:hover {
+  color: #174868;
+  background: #d7eaf7;
+  border-color: #9cc4df;
+}
+
+.table-action--edit {
+  color: #176345;
+  background: #e7f4ed;
+  border-color: #c1e0cf;
+}
+
+.table-action--edit:hover {
+  color: #104c34;
+  background: #d2ebdd;
+  border-color: #96cbb1;
+}
+
+.table-action--warning {
+  color: #805a0c;
+  background: #fdf3dd;
+  border-color: #eddaa9;
+}
+
+.table-action--warning:hover {
+  color: #624408;
+  background: #f8e9c2;
+  border-color: #d9bc72;
+}
+
+.table-action--delete {
+  color: #9b302a;
+  background: #fbecea;
+  border-color: #efc9c5;
+}
+
+.table-action--delete:hover {
+  color: #80251f;
+  background: #f7ddda;
+  border-color: #e5aaa4;
 }
 
 .ward-actions {
@@ -1001,10 +1073,67 @@ table.data tbody tr:last-child td {
   gap: 1em;
 }
 
-.ward-actions form {
+.status-control {
   display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-control .badge {
   flex: 0 0 auto;
+}
+
+.status-control--list {
+  min-width: 270px;
+}
+
+.status-control--detail {
+  width: 100%;
+  max-width: 420px;
+}
+
+.status-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
   margin: 0;
+}
+
+.status-form select {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  height: 40px;
+  padding: 7px 34px 7px 12px;
+  border-color: #cbd9d1;
+  border-radius: 9px;
+  background-color: #fff;
+  color: var(--ink-700);
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.status-form select:hover {
+  border-color: #8db4a0;
+}
+
+.status-form .table-action {
+  flex: 0 0 auto;
+  min-height: 40px;
+}
+
+@media (min-width: 861px) {
+  .status-form select {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .status-control--detail .status-form__label {
+    display: none;
+  }
 }
 
 /* ==================== BADGES ==================== */
@@ -1972,26 +2101,4 @@ a.consent-badge-missing {
 a.consent-badge-missing:hover {
   background: var(--gold-400);
   color: var(--green-900);
-}
-
-#view{
-  border-radius: 80%;
-  background-color: #20ac3c;
-  padding: 5px;
-}
-
-#view-form{
-  border-radius: 80%;
-  background-color: #5888c6;
-  padding: 5px;
-}
-#edit{
-  border-radius: 80%;
-  background-color: #BFE0D0;
-  padding: 5px;
-}
-#delete{
-  border-radius: 80%;
-  background-color: #db3c3c;
-  padding: 5px;
 }

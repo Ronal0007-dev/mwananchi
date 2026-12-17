@@ -34,7 +34,7 @@ block content
                 td= backup.createdAt.toLocaleString()
                 td= (backup.size / (1024 * 1024)).toFixed(2) + ' MB'
                 td
-                  a.btn.btn-outline.btn-sm(href=`/backups/${backup.name}/download` aria-label=`Download ${backup.name}`)
+                  a.btn.btn-sm.table-action.table-action--view(href=`/backups/${backup.name}/download` aria-label=`Download ${backup.name}`)
                     span.material-symbols-outlined(aria-hidden="true") download
                     |  Download
     else

@@ -1,0 +1,77 @@
+extends ../layout
+
+block content
+  .card
+    .card__header
+      h2 Director Handover
+    .card__body
+      if assignments.length
+        p You are covering: #{assignments.map(a => a.absentDirector.fullName).join(', ')}.
+        if !canView
+          p You need citizen record view permission to see the handover details. Contact an administrator.
+      else
+        p You do not have an active handover assignment.
+
+  if assignments.length && canView
+    .card
+      .card__header
+        h2 All Outstanding Records
+        a.btn.btn-outline.btn-sm(href="/citizens") View all records
+      if citizens.length
+        .table-wrap
+          table.data
+            thead
+              tr
+                th Citizen
+                th Current Status
+                th Last Updated
+                th Action
+            tbody
+              each citizen in citizens
+                tr
+                  td= citizen.fullName
+                  td
+                    span.badge(class=citizen.status)= citizen.status.replace('_', ' ')
+                  td= new Date(citizen.updatedAt).toLocaleString()
+                  td
+                    a.btn.btn-sm.table-action.table-action--view(href=`/citizens/${citizen.id}` title="View" aria-label="View citizen record")
+                      span.material-symbols-outlined(aria-hidden="true") visibility
+      else
+        .empty-state
+          h3 No outstanding records on this page
+      if totalPages
+        .pagination
+          if page > 1
+            a(href=`?page=${page - 1}`) Previous
+          span.pg-info Page #{page} of #{totalPages}
+          if page < totalPages
+            a(href=`?page=${page + 1}`) Next
+
+    .card
+      .card__header
+        h2 20 Most Recent Status Changes by Covered Directors
+      if changes.length
+        .table-wrap
+          table.data
+            thead
+              tr
+                th Time
+                th Director
+                th Citizen
+                th Status Change
+                th Reason
+                th Current Status
+            tbody
+              each change in changes
+                tr
+                  td= new Date(change.createdAt).toLocaleString()
+                  td= change.actorName
+                  td
+                    a(href=`/citizens/${change.citizen.id}`)= change.citizen.fullName
+                  td #{change.fromStatus.replace('_', ' ')} → #{change.toStatus.replace('_', ' ')}
+                  td= change.reason || '—'
+                  td
+                    span.badge(class=change.citizen.status)= change.citizen.status.replace('_', ' ')
+      else
+        .empty-state
+          h3 No recorded status changes

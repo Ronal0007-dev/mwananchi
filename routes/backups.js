@@ -5,6 +5,7 @@ const fs = require('fs');
 const { spawn } = require('child_process');
 const { ZipArchive } = require('archiver');
 const { isAuthenticated, isAdmin } = require('../middleware/auth');
+const { Activity } = require('../models');
 
 const router = express.Router();
 const BACKUP_DIR = path.resolve(process.env.BACKUP_DIR || path.join(os.homedir(), 'mwananchi-backups'));
@@ -142,6 +143,13 @@ router.post('/create', async (req, res) => {
     await fs.promises.rename(partialArchive, finalArchive);
     partialArchive = null;
 
+    try {
+      await Activity.create({ actorId: req.session.user.id, actorName: req.session.user.fullName, action: 'create', entity: 'backup' });
+    } catch (err) {
+      console.error('Backup created but activity could not be recorded:', err);
+      req.flash('error', 'Backup was created, but its activity could not be recorded.');
+      return res.redirect('/backups');
+    }
     req.flash('success', 'Backup created and saved locally.');
     res.redirect('/backups');
   } catch (err) {

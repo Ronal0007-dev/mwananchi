@@ -1,6 +1,6 @@
 const express = require('express');
 const router  = express.Router();
-const { User } = require('../models');
+const { User, Activity } = require('../models');
 const { loadPermissions, isAuthenticated } = require('../middleware/auth');
 
 /* ============================================================
@@ -20,6 +20,7 @@ router.post('/login', async (req, res) => {
       return res.redirect('/auth/login');
     }
     const permissions = user.role === 'admin' ? {} : await loadPermissions(user.id);
+    await Activity.create({ actorId: user.id, actorName: user.fullName, action: 'login', entity: 'session' });
     req.session.user = {
       id: user.id, fullName: user.fullName, username: user.username,
       role: user.role, isSuperAdmin: user.isSuperAdmin, permissions

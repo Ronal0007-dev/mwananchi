@@ -7,7 +7,10 @@ const flash = require('connect-flash');
 const methodOverride = require('method-override');
 
 const sequelize = require('./config/database');
+const ensureRecycleBinSchema = require('./config/recycle-bin-schema');
+const ensureOptionalStreetSchema = require('./config/optional-street-schema');
 const { exposeUserToViews } = require('./middleware/auth');
+const { activityContext } = require('./middleware/activity');
 
 const app = express();
 
@@ -36,6 +39,7 @@ app.use(session({
 sessionStore.sync();
 
 app.use(flash());
+app.use(activityContext);
 
 // Expose flash + user to all views
 app.use((req, res, next) => {
@@ -56,6 +60,9 @@ app.use('/citizens', require('./routes/citizens'));
 app.use('/departments', require('./routes/departments'));
 app.use('/wards', require('./routes/wards'));
 app.use('/backups', require('./routes/backups'));
+app.use('/recycle-bin', require('./routes/recycle-bin'));
+app.use('/activities', require('./routes/activities'));
+app.use('/handover', require('./routes/handover'));
 app.use('/users', require('./routes/users'));
 
 app.get('/', (req, res) => res.redirect('/dashboard'));
@@ -77,6 +84,12 @@ sequelize.authenticate()
   .then(() => {
     console.log('Database connected.');
     return sequelize.sync(); // use migrations in production instead of sync
+  })
+  .then(() => {
+    return ensureRecycleBinSchema(sequelize);
+  })
+  .then(() => {
+    return ensureOptionalStreetSchema(sequelize);
   })
   .then(() => {
     app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));

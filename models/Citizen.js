@@ -6,7 +6,7 @@ const Citizen = sequelize.define('Citizen', {
   fullName:    { type: DataTypes.STRING,  allowNull: false },
   phoneNumber: { type: DataTypes.STRING,  allowNull: false },
   wardId:      { type: DataTypes.INTEGER, allowNull: false },
-  streetName:  { type: DataTypes.STRING,  allowNull: false },
+  streetName:  { type: DataTypes.STRING,  allowNull: true },
   complaint:   { type: DataTypes.TEXT,    allowNull: true  },
   departmentId:{ type: DataTypes.INTEGER, allowNull: true  },
   titleId:     { type: DataTypes.INTEGER, allowNull: true  },
@@ -36,6 +36,7 @@ const Citizen = sequelize.define('Citizen', {
   createdById: { type: DataTypes.INTEGER, allowNull: true }
 }, {
   tableName: 'citizens',
+  paranoid: true,
   indexes: [
     { fields: ['fullName'] },
     { fields: ['phoneNumber'] },

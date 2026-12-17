@@ -37,7 +37,7 @@ html(lang="en")
         .val= citizen.Ward ? citizen.Ward.wardName : '—'
       .detail-item
         .label Street
-        .val= citizen.streetName
+        .val= citizen.streetName || '—'
       .detail-item
         .label Department
         .val= citizen.Department ? citizen.Department.departmentName : 'Unassigned'

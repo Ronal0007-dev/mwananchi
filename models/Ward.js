@@ -13,7 +13,8 @@ const Ward = sequelize.define('Ward', {
     unique: true
   }
 }, {
-  tableName: 'wards'
+  tableName: 'wards',
+  paranoid: true
 });
 
 module.exports = Ward;

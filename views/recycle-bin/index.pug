@@ -1,0 +1,31 @@
+extends ../layout
+
+block content
+  - const sections = [{ label: 'Wards', type: 'wards', items: wards, name: item => item.wardName }, { label: 'Departments', type: 'departments', items: departments, name: item => item.departmentName }, { label: 'Sub-departments', type: 'titles', items: titles, name: item => item.titleName + (item.Department ? ' — ' + item.Department.departmentName : '') }, { label: 'Citizens & Complaints', type: 'citizens', items: citizens, name: item => item.fullName + (item.Ward ? ' — ' + item.Ward.wardName : '') }]
+  p.cell-muted Deleted items remain here until restored by an administrator. Related wards, departments and sub-departments must be restored first.
+  each section in sections
+    .card
+      .card__header
+        h2= section.label
+        span.badge.role-staff #{section.items.length} deleted
+      if section.items.length
+        .table-wrap
+          table.data
+            thead
+              tr
+                th Name
+                th Deleted
+                th Action
+            tbody
+              each item in section.items
+                tr
+                  td= section.name(item)
+                  td= new Date(item.deletedAt).toLocaleString()
+                  td
+                    form(action=`/recycle-bin/${section.type}/${item.id}/restore` method="POST" class="swal-confirm-form" data-title="Restore item?" data-text="This item will return to the active records." data-confirm="Yes, Restore" data-icon="question")
+                      button.btn.btn-sm.table-action.table-action--edit(type="submit")
+                        span.material-symbols-outlined(aria-hidden="true") restore
+                        |  Restore
+      else
+        .card__body
+          p.cell-muted No deleted items.

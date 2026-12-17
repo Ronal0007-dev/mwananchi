@@ -35,7 +35,7 @@ block content
                   p= d.description
               .gap-6
                 if can('departments', 'canDelete')
-                  form(action=`/departments/${d.id}/delete` method="POST" class="swal-confirm-form" data-title="Delete Department?" data-text="This department and all its titles will be permanently removed." data-confirm="Yes, Delete" data-icon="warning")
+                  form(action=`/departments/${d.id}/delete` method="POST" class="swal-confirm-form" data-title="Delete Department?" data-text="This department will be moved to the recycle bin. Departments with active sub-departments or citizen records cannot be deleted." data-confirm="Yes, Delete" data-icon="warning")
                     button.btn.btn-danger.btn-sm(type="submit")
                       span.material-symbols-outlined(aria-hidden="true") delete
                       |  Delete Dept
@@ -45,7 +45,7 @@ block content
                 .title-chip
                   span= t.titleName
                   if can('departments', 'canDelete')
-                    form(action=`/departments/titles/${t.id}/delete` method="POST" class="swal-confirm-form" data-title="Delete Title?" data-text="This title will be permanently removed from the department." data-confirm="Yes, Delete" data-icon="warning")
+                    form(action=`/departments/titles/${t.id}/delete` method="POST" class="swal-confirm-form" data-title="Delete Title?" data-text="This sub-department will be moved to the recycle bin. Sub-departments with active citizen records cannot be deleted." data-confirm="Yes, Delete" data-icon="warning")
                       button.rm-btn(type="submit" title="Remove title" aria-label="Remove title")
                         span.material-symbols-outlined(aria-hidden="true") close
 

@@ -1,0 +1,37 @@
+extends ../layout
+
+block content
+  .card
+    .card__header
+      h2 User Activity
+    if activities.length
+      .table-wrap
+        table.data
+          thead
+            tr
+              th Time
+              th User
+              th Activity
+              th Record
+              th Details
+          tbody
+            each activity in activities
+              tr
+                td= new Date(activity.createdAt).toLocaleString()
+                td= activity.actorName
+                td= activity.action.replace('_', ' ')
+                td= activity.entity + (activity.entityId ? ' #' + activity.entityId : '')
+                td
+                  if activity.fromStatus
+                    div #{activity.fromStatus.replace('_', ' ')} → #{activity.toStatus.replace('_', ' ')}
+                  if activity.reason
+                    div= activity.reason
+      .pagination
+        if page > 1
+          a(href=`?page=${page - 1}`) Previous
+        span.pg-info Page #{page} of #{totalPages}
+        if page < totalPages
+          a(href=`?page=${page + 1}`) Next
+    else
+      .empty-state
+        h3 No activity yet

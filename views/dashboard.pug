@@ -1,6 +1,16 @@
 extends layout
 
 block content
+  if assignments && assignments.length
+    .card
+      .card__header
+        h2 Director Handover
+        a.btn.btn-primary.btn-sm(href="/handover")
+          span.material-symbols-outlined(aria-hidden="true") assignment_ind
+          |  View Handover
+      .card__body
+        p You are assigned to cover #{assignments.map(a => a.absentDirector.fullName).join(', ')}.
+
   .stats-grid
     .stat-tile
       .label Total Citizen Records
@@ -46,8 +56,8 @@ block content
                   span.badge(class=c.status)= c.status.replace('_',' ')
                 td.no-print
                   if can('citizens', 'canView')
-                    a.btn.btn-outline.btn-sm#view(href=`/citizens/${c.id}` title="View" aria-label="View citizen record")
-                      span.material-symbols-outlined(aria-hidden="true") description
+                    a.btn.btn-sm.table-action.table-action--view(href=`/citizens/${c.id}` title="View" aria-label="View citizen record")
+                      span.material-symbols-outlined(aria-hidden="true") visibility
     else
       .empty-state
         .ic.material-symbols-outlined(aria-hidden="true") inbox

@@ -32,8 +32,8 @@ block content
                 each w in wards
                   option(value=w.id selected=(citizen.wardId == w.id))= w.wardName
             .field
-              label Street Name *
-              input(type="text" name="streetName" required value=citizen.streetName || '' placeholder="e.g. Mtaa wa Uhuru")
+              label Street Name (optional)
+              input(type="text" name="streetName" value=citizen.streetName || '' placeholder="e.g. Mtaa wa Uhuru")
 
         .form-section
           .form-section-title Department Assignment
@@ -63,6 +63,12 @@ block content
                   option(value="pending"     selected=(citizen.status === 'pending'))     Pending
                   option(value="in_progress" selected=(citizen.status === 'in_progress')) In Progress
                   option(value="resolved"    selected=(citizen.status === 'resolved'))    Resolved
+            if citizen.status === 'resolved'
+              .field#statusReasonField(style="display:none")
+                label(for="statusReason") Reason for reopening *
+                textarea#statusReason(name="statusReason" maxlength="2000")
+                if citizen.consentForm
+                  .hint Reopening this record permanently removes its uploaded consent form.
 
             //- ══════════ CONSENT FORM UPLOAD (shown when status = resolved) ══════════
             #consentUploadSection(style=(citizen.status === 'resolved' ? '' : 'display:none'))
@@ -157,6 +163,12 @@ block content
 
     /* ── Status change → show/hide consent upload panel ── */
     function handleStatusChange(val) {
+      var reasonField = document.getElementById('statusReasonField');
+      var reasonInput = document.getElementById('statusReason');
+      if (reasonField) {
+        reasonField.style.display = val === 'resolved' ? 'none' : 'block';
+        reasonInput.required = val !== 'resolved';
+      }
       var section = document.getElementById('consentUploadSection');
       if (!section) return;
       section.style.display = val === 'resolved' ? 'block' : 'none';

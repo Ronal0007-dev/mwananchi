@@ -34,7 +34,7 @@ block content
                 td= u.username
                 td= u.phoneNumber
                 td
-                  span.badge(class=`role-${u.role}`)= u.role
+                  span.badge(class=`role-${u.role}`)= u.role === 'staff' ? 'Director' : 'Administrator'
                 td
                   if u.isActive
                     span.badge.active-yes Active
@@ -45,7 +45,7 @@ block content
                     if u.isSuperAdmin
                       span.cell-muted(style="font-size:12px; font-style:italic") Protected account
                     else
-                      a.btn.btn-outline.btn-sm#edit(href=`/users/${u.id}/edit` title="Edit" aria-label="Edit user")
+                      a.btn.btn-sm.table-action.table-action--edit(href=`/users/${u.id}/edit` title="Edit" aria-label="Edit user")
                         span.material-symbols-outlined(aria-hidden="true") edit
                       form(
                         action=`/users/${u.id}/reset-password`
@@ -56,7 +56,7 @@ block content
                         data-confirm="Yes, Reset It"
                         data-icon="warning"
                       )
-                        button.btn.btn-outline.btn-sm#reset-password(type="submit" title="Reset Password" aria-label="Reset password" style="color:var(--gold-500);border-color:var(--gold-500)")
+                        button.btn.btn-sm.table-action.table-action--warning(type="submit" title="Reset Password" aria-label="Reset password")
                           span.material-symbols-outlined(aria-hidden="true") restart_alt
                       if u.id !== currentUser.id
                         form(
@@ -68,7 +68,7 @@ block content
                           data-confirm="Yes, Delete"
                           data-icon="warning"
                         )
-                          button.btn.btn-danger.btn-sm#delete(type="submit" title="Delete" aria-label="Delete user")
+                          button.btn.btn-sm.table-action.table-action--delete(type="submit" title="Delete" aria-label="Delete user")
                             span.material-symbols-outlined(aria-hidden="true") delete
     else
       .empty-state

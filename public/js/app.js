@@ -161,8 +161,43 @@
           focusCancel:        true
         }).then(function (result) {
           if (result.isConfirmed) {
-            /* Remove the event listener so the native submit goes through */
-            form.removeEventListener('submit', arguments.callee);
+            form.submit();
+          }
+        });
+      });
+    });
+  }
+
+  function bindStatusForms() {
+    document.querySelectorAll('form.status-form').forEach(function (form) {
+      form.addEventListener('submit', function (e) {
+        var status = form.querySelector('[name="status"]').value;
+        if (form.getAttribute('data-original-status') !== 'resolved' || status === 'resolved') return;
+
+        e.preventDefault();
+        var hasConsent = form.getAttribute('data-has-consent') === 'true';
+        Swal.fire({
+          title: 'Confirm Status Change',
+          text: hasConsent
+            ? 'Reopening this record will permanently remove its uploaded consent form.'
+            : 'Provide a reason for reopening this record.',
+          input: 'textarea',
+          inputLabel: 'Reason for reopening',
+          inputPlaceholder: 'Enter the reason for changing the status',
+          inputAttributes: { maxlength: '2000', required: 'required' },
+          inputValidator: function (value) {
+            if (!value || !value.trim()) return 'A reason is required.';
+          },
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Confirm Status Change',
+          cancelButtonText: 'Cancel',
+          reverseButtons: true,
+          focusCancel: true
+        }).then(function (result) {
+          if (result.isConfirmed) {
+            form.querySelector('[name="confirmReopen"]').value = 'yes';
+            form.querySelector('[name="statusReason"]').value = result.value.trim();
             form.submit();
           }
         });
@@ -183,6 +218,7 @@
     waitForSwal(function () {
       showToasts();
       bindConfirmForms();
+      bindStatusForms();
     });
   });
 
